@@ -1,595 +1,718 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f7fa">
-  <meta name="description" content="從 CSMA/CD、802.1Q Trunk、VLAN Hopping、Broadcast Storm 到 MQTT 封裝與網路效能，透過互動案例看懂資料怎麼傳。">
-  <title>網路設備互動圖鑑｜網路現場手冊</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #142a3c;
-      --ink-soft: #385164;
-      --muted: #617687;
-      --paper: #f3f7fa;
-      --white: #ffffff;
-      --line: #d7e2e9;
-      --line-dark: #a8bbc8;
-      --blue: #147da3;
-      --blue-strong: #096b91;
-      --blue-pale: #e2f3f8;
-      --teal: #117f78;
-      --teal-pale: #e0f3f0;
-      --amber: #b76713;
-      --amber-pale: #fff0d7;
-      --coral: #b44a3c;
-      --coral-pale: #ffebe6;
-      --navy: #102538;
-      --radius: 16px;
-      --shadow: 0 12px 34px rgba(23, 55, 77, .08);
-      --font: "Segoe UI Variable", "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.58 var(--font); }
-    a { color: var(--blue-strong); text-underline-offset: 3px; }
-    button { font: inherit; }
-    button:focus-visible, a:focus-visible { outline: 3px solid #e29b40; outline-offset: 3px; }
-    .shell { width: min(1160px, calc(100% - 44px)); margin-inline: auto; }
-    .topbar { position: sticky; top: 0; z-index: 20; height: 68px; border-bottom: 1px solid rgba(168,187,200,.55); background: rgba(243,247,250,.94); backdrop-filter: blur(14px); }
-    .topbar-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); min-width: max-content; }
-    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--navy); color: #bce9ed; }
-    .brand-mark svg { width: 21px; height: 21px; }
-    .brand-copy { display: grid; line-height: 1.15; }
-    .brand-copy strong { font-size: 14px; letter-spacing: .01em; }
-    .brand-copy span { margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .09em; }
-    .nav { display: flex; align-items: center; gap: 6px; }
-    .nav a { color: var(--ink-soft); text-decoration: none; font-size: 14px; padding: 8px 12px; border-radius: 9px; transition: background .18s ease, color .18s ease; }
-    .nav a:hover { background: #e4edf2; color: var(--ink); }
-    .nav .nav-quiz { background: var(--navy); color: white; }
-    .nav .nav-quiz:hover { background: #1d3c55; color: white; }
-    .hero { position: relative; overflow: hidden; padding: 70px 0 48px; background: linear-gradient(180deg, #edf4f7 0%, var(--paper) 100%); }
-    .hero::after { content: ""; position: absolute; width: 570px; height: 570px; border: 1px solid rgba(20,125,163,.13); border-radius: 50%; top: -330px; right: -70px; box-shadow: 0 0 0 52px rgba(20,125,163,.025), 0 0 0 106px rgba(20,125,163,.025); pointer-events: none; }
-    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.04fr .96fr; align-items: center; gap: 40px; }
-    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--blue-strong); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
-    .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--teal); }
-    h1, h2, h3, p { margin-top: 0; }
-    h1 { max-width: 650px; margin: 15px 0 19px; font-size: clamp(36px, 5vw, 59px); letter-spacing: -.045em; line-height: 1.12; }
-    h1 span { color: var(--blue-strong); }
-    .hero-copy { max-width: 580px; color: var(--ink-soft); font-size: 18px; line-height: 1.75; }
-    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 25px; }
-    .button { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 10px 17px; border: 1px solid transparent; border-radius: 10px; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform .18s ease, background .18s ease, border-color .18s ease; }
-    .button:hover { transform: translateY(-1px); }
-    .button-primary { background: var(--navy); color: white; }
-    .button-primary:hover { background: #1d3c55; }
-    .button-secondary { color: var(--ink); border-color: var(--line-dark); background: rgba(255,255,255,.68); }
-    .button-secondary:hover { background: white; border-color: var(--blue); }
-    .button svg { width: 17px; height: 17px; }
-    .hero-note { margin: 18px 0 0; color: var(--muted); font-size: 13px; }
-    .hero-board { position: relative; padding: 23px; border: 1px solid #cddbe3; border-radius: 18px; background: rgba(255,255,255,.79); box-shadow: var(--shadow); }
-    .board-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #e3ebef; }
-    .board-head strong { font-size: 14px; }
-    .board-head span { color: var(--muted); font-size: 12px; }
-    .mini-network { display: block; width: 100%; height: auto; margin-top: 12px; }
-    .mini-network text { font-family: var(--font); }
-    .mini-network .wire { stroke: #9cb4c1; stroke-width: 2.5; }
-    .mini-network .node { fill: #fff; stroke: #b7c9d3; stroke-width: 1.5; }
-    .mini-network .core { fill: var(--navy); stroke: var(--navy); }
-    .mini-network .packet { fill: #28a9b0; animation: travel 3s ease-in-out infinite; }
-    .mini-network .cloud { fill: #e8f3f6; stroke: #b9d1db; stroke-width: 1.5; }
-    @keyframes travel { 0%,12% { transform: translateX(0); opacity: .15; } 46% { transform: translateX(96px); opacity: 1; } 78%,100% { transform: translateX(206px); opacity: .22; } }
-    .board-caption { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
-    .tag { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 999px; background: var(--blue-pale); color: #145f79; font-size: 12px; font-weight: 700; }
-    .tag.teal { background: var(--teal-pale); color: #17645e; }
-    .tag.amber { background: var(--amber-pale); color: #87500f; }
-    .section { padding: 75px 0; }
-    .section-white { background: #fff; border-block: 1px solid #e2eaf0; }
-    .section-head { max-width: 760px; margin-bottom: 30px; }
-    .section-head h2 { margin: 11px 0 10px; font-size: clamp(28px, 3.5vw, 40px); line-height: 1.2; letter-spacing: -.035em; }
-    .section-head p { margin-bottom: 0; color: var(--muted); font-size: 17px; }
-    .kicker { color: var(--teal); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
-    .workbench { display: grid; grid-template-columns: 255px 1fr; gap: 20px; align-items: start; }
-    .device-list { display: grid; gap: 7px; }
-    .device-tab { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 52px; padding: 9px 12px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--ink-soft); text-align: left; cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease; }
-    .device-tab:hover { background: #eaf1f4; color: var(--ink); }
-    .device-tab[aria-selected="true"] { border-color: #b9d6df; background: #fff; color: var(--ink); box-shadow: 0 4px 15px rgba(23,55,77,.055); }
-    .device-icon { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 9px; background: #e4edf2; color: #25576d; }
-    .device-tab[aria-selected="true"] .device-icon { background: var(--blue-pale); color: var(--blue-strong); }
-    .device-icon svg { width: 19px; height: 19px; }
-    .device-tab strong { display: block; font-size: 14px; line-height: 1.15; }
-    .device-tab small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
-    .device-card { min-height: 570px; overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: #fff; box-shadow: var(--shadow); }
-    .device-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 25px 27px 17px; }
-    .device-card-top h3 { margin: 4px 0 4px; font-size: 28px; letter-spacing: -.025em; }
-    .device-card-top p { margin: 0; color: var(--muted); font-size: 14px; }
-    .layer-badge { flex: 0 0 auto; padding: 7px 10px; border: 1px solid #cfe0e6; border-radius: 8px; background: #f4fafb; color: #245d72; font-size: 12px; font-weight: 750; }
-    .device-visual-wrap { position: relative; margin: 0 22px; padding: 8px 12px 3px; overflow: hidden; border: 1px solid #e1e9ed; border-radius: 12px; background: #f7fafb; }
-    #device-diagram { width: 100%; height: auto; display: block; }
-    #device-diagram text { font-family: var(--font); }
-    .diagram-wire { fill: none; stroke: #afc1cb; stroke-width: 3; stroke-linecap: round; }
-    .diagram-wire.active { stroke: #1a9ba4; stroke-width: 4; stroke-dasharray: 9 7; animation: dash .9s linear infinite; }
-    .diagram-wire.dim { stroke: #d8e1e6; }
-    .packet-dot { fill: #f0a13e; opacity: 0; stroke: white; stroke-width: 2; }
-    .packet-dot.show { opacity: 1; }
-    .diagram-node { fill: #fff; stroke: #bfd0d9; stroke-width: 1.5; }
-    .diagram-device { fill: #102538; stroke: #102538; }
-    .diagram-icon { fill: none; stroke: #bde7e9; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .diagram-label { fill: #274356; font-size: 13px; font-weight: 700; }
-    .diagram-sub { fill: #718494; font-size: 10px; }
-    .diagram-note { fill: #0b7482; font-size: 12px; font-weight: 750; }
-    @keyframes dash { to { stroke-dashoffset: -32; } }
-    .diagram-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 2px 3px; }
-    .diagram-controls .button { min-height: 38px; padding: 7px 12px; font-size: 13px; }
-    .flow-status { min-height: 23px; color: var(--muted); font-size: 13px; }
-    .device-detail { display: grid; grid-template-columns: 1.25fr .75fr; gap: 18px; padding: 20px 27px 25px; }
-    .detail-main h4, .detail-side h4 { margin: 0 0 7px; font-size: 15px; }
-    .detail-main p { margin-bottom: 12px; color: var(--ink-soft); font-size: 14px; }
-    .detail-side { padding: 14px 16px; border-radius: 12px; background: #f2f7f9; }
-    .detail-side p { margin: 0; color: var(--ink-soft); font-size: 13px; }
-    .compare-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; margin-top: 23px; border: 1px solid var(--line); border-radius: 13px; background: var(--line); }
-    .compare-item { min-height: 90px; padding: 14px 15px; background: #fff; }
-    .compare-item strong { display: block; font-size: 13px; }
-    .compare-item span { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
-    .note-bar { display: flex; gap: 11px; align-items: flex-start; margin-top: 17px; padding: 14px 16px; border: 1px solid #ecd39b; border-radius: 11px; background: #fff8e9; color: #60491f; font-size: 13px; }
-    .note-bar strong { color: #79530e; white-space: nowrap; }
-    .topology-layout { display: grid; grid-template-columns: 220px 1fr; gap: 22px; }
-    .topology-tabs { display: grid; gap: 7px; align-content: start; }
-    .topology-tab { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 10px 13px; border: 1px solid #d7e2e9; border-radius: 10px; background: white; color: var(--ink-soft); text-align: left; cursor: pointer; transition: .18s ease; }
-    .topology-tab:hover { border-color: #91bdca; }
-    .topology-tab[aria-selected="true"] { border-color: var(--navy); background: var(--navy); color: white; }
-    .topology-tab span:last-child { color: #8ba2b0; font-size: 12px; }
-    .topology-tab[aria-selected="true"] span:last-child { color: #b9d8e2; }
-    .topology-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
-    .topology-panel-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 24px 25px 0; }
-    .topology-panel h3 { margin: 0 0 4px; font-size: 24px; }
-    .topology-panel-top p { margin: 0; color: var(--muted); font-size: 14px; }
-    .topo-chip { padding: 6px 9px; border-radius: 7px; background: var(--blue-pale); color: var(--blue-strong); font-size: 11px; font-weight: 750; white-space: nowrap; }
-    .topology-svg-wrap { padding: 8px 20px 0; }
-    #topology-diagram { display: block; width: 100%; height: auto; min-height: 210px; }
-    #topology-diagram text { font-family: var(--font); }
-    .topology-link { stroke: #a8bdc8; stroke-width: 3; fill: none; stroke-linecap: round; }
-    .topology-link.busbar { stroke-width: 5; }
-    .topology-link.highlight { stroke: #168e94; stroke-dasharray: 8 7; animation: dash .9s linear infinite; }
-    .topology-node { fill: white; stroke: #9eb4c0; stroke-width: 2; }
-    .topology-node.center { fill: var(--navy); stroke: var(--navy); }
-    .topology-node.host { fill: #e8f5f6; stroke: #79bfc2; }
-    .topology-label { fill: #415c6d; font-size: 11px; font-weight: 650; }
-    .topology-foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid #e6edf0; }
-    .topology-fact { padding: 16px 20px; }
-    .topology-fact + .topology-fact { border-left: 1px solid #e6edf0; }
-    .topology-fact small { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .04em; }
-    .topology-fact p { margin: 0; color: var(--ink-soft); font-size: 13px; }
-    .topology-actions { display: flex; justify-content: flex-end; padding: 0 20px 15px; }
-    .topology-actions button { min-height: 38px; padding: 7px 12px; border: 1px solid #c6d5dd; border-radius: 9px; background: white; color: var(--ink); cursor: pointer; font-size: 13px; font-weight: 700; }
-    .topology-actions button:hover { background: #f0f7f9; border-color: var(--blue); }
-    .topology-note { margin-top: 17px; padding: 13px 16px; border-left: 3px solid var(--teal); background: #eaf5f3; color: #345b58; font-size: 13px; }
-    .vlan-grid { display: grid; grid-template-columns: 1fr .78fr; gap: 24px; align-items: stretch; }
-    .vlan-card, .route-card { border: 1px solid var(--line); border-radius: 16px; background: white; box-shadow: var(--shadow); }
-    .vlan-card { padding: 21px; }
-    .vlan-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 3px 10px; }
-    .vlan-card-head strong { font-size: 15px; }
-    .mode-switch { display: flex; gap: 4px; padding: 3px; border-radius: 8px; background: #edf3f5; }
-    .mode-switch button { min-height: 33px; padding: 5px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
-    .mode-switch button[aria-pressed="true"] { background: white; color: var(--ink); box-shadow: 0 1px 4px rgba(20,40,50,.11); }
-    #vlan-diagram { width: 100%; height: auto; display: block; }
-    #vlan-diagram text { font-family: var(--font); }
-    .vlan-line { stroke: #a9bec9; stroke-width: 3; fill: none; }
-    .vlan-line.sel { stroke: #168e94; stroke-width: 4; stroke-dasharray: 8 6; }
-    .vlan-host { fill: #e4f3f5; stroke: #76b7c0; stroke-width: 1.5; }
-    .vlan-host.alt { fill: #fff0da; stroke: #ddb46f; }
-    .vlan-switch { fill: #102538; }
-    .vlan-tag { font-size: 12px; font-weight: 800; }
-    .vlan-copy { padding: 0 5px; color: var(--ink-soft); font-size: 13px; }
-    .vlan-copy strong { color: var(--ink); }
-    .vlan-aside { display: flex; flex-direction: column; justify-content: space-between; padding: 25px; border: 1px solid #c9dce2; border-radius: 16px; background: #e8f3f6; }
-    .vlan-aside h3 { margin-bottom: 10px; font-size: 22px; }
-    .vlan-aside p { color: #426071; font-size: 14px; }
-    .mini-terminal { padding: 14px; border-radius: 10px; background: var(--navy); color: #c8e6e7; font: 12px/1.85 ui-monospace, Consolas, monospace; }
-    .mini-terminal span { color: #f6bd68; }
-    .config-sample { overflow-x: auto; margin: 12px 0 8px; padding: 13px; border-radius: 10px; background: #102538; color: #d4e7e9; font: 11px/1.55 ui-monospace, Consolas, monospace; }
-    .vlan-aside .fine { margin: 0; color: #617687; font-size: 11px; }
-    .route-grid { display: grid; grid-template-columns: 1fr .74fr; gap: 24px; }
-    .route-card { padding: 22px; }
-    .route-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 12px; }
-    .route-heading strong { font-size: 15px; }
-    .route-select-label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
-    select { min-height: 38px; max-width: 210px; padding: 7px 30px 7px 10px; border: 1px solid #b9cbd4; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; }
-    #route-diagram { width: 100%; height: auto; display: block; }
-    #route-diagram text { font-family: var(--font); }
-    .route-line { stroke: #afc3cd; stroke-width: 3; fill: none; }
-    .route-line.active { stroke: #138a93; stroke-width: 4; stroke-dasharray: 9 7; animation: dash .9s linear infinite; }
-    .route-node { fill: white; stroke: #a9bdc8; stroke-width: 1.6; }
-    .route-router { fill: var(--navy); }
-    .route-lan { fill: #f2f7f9; stroke: #d2e0e6; stroke-width: 1; }
-    .route-label { fill: #385466; font-size: 11px; font-weight: 700; }
-    .route-small { fill: #6c8190; font-size: 10px; }
-    .route-table { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: 12px; }
-    .route-table th { padding: 8px; background: #f0f5f7; color: var(--muted); text-align: left; font-weight: 750; }
-    .route-table td { padding: 8px; border-top: 1px solid #e4ebee; color: var(--ink-soft); }
-    .route-table tr.chosen td { background: #e4f4f1; color: #245954; font-weight: 750; }
-    .route-aside { padding: 24px; border: 1px solid #cbd9e0; border-radius: 16px; background: white; }
-    .route-aside h3 { margin-bottom: 10px; font-size: 22px; }
-    .route-aside p { color: var(--ink-soft); font-size: 14px; }
-    .encap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 17px 0; }
-    .encap span { padding: 7px 9px; border-radius: 7px; background: #e8f1f5; color: #24566d; font-size: 11px; font-weight: 750; }
-    .encap i { width: 15px; height: 1px; background: #91a6b2; }
-    .route-aside .fine { margin: 0; padding: 12px 13px; border-radius: 9px; background: #fff5e4; color: #715421; font-size: 12px; }
-    .quiz-wrap { display: grid; grid-template-columns: .68fr 1.32fr; gap: 25px; align-items: start; }
-    .quiz-intro { position: sticky; top: 95px; padding: 24px; border-radius: 15px; background: var(--navy); color: white; }
-    .quiz-intro .kicker { color: #9edbdc; }
-    .quiz-intro h2 { margin: 11px 0; font-size: 27px; line-height: 1.2; }
-    .quiz-intro p { margin: 0; color: #c2d3dc; font-size: 14px; }
-    .quiz-card { padding: 25px; border: 1px solid var(--line); border-radius: 16px; background: white; box-shadow: var(--shadow); }
-    .quiz-step { color: var(--blue-strong); font-size: 12px; font-weight: 800; letter-spacing: .05em; }
-    .quiz-card h3 { margin: 9px 0 19px; font-size: 21px; line-height: 1.45; }
-    .quiz-options { display: grid; gap: 9px; }
-    .quiz-option { display: flex; align-items: center; gap: 11px; min-height: 50px; padding: 10px 13px; border: 1px solid #d5e0e5; border-radius: 10px; background: white; color: var(--ink-soft); text-align: left; cursor: pointer; transition: border .15s ease, background .15s ease; }
-    .quiz-option:hover:not(:disabled) { border-color: #7db4c2; background: #f5fafb; }
-    .quiz-option:disabled { cursor: default; }
-    .option-key { display: grid; place-items: center; width: 25px; height: 25px; flex: 0 0 25px; border-radius: 7px; background: #edf3f5; color: #516a79; font-size: 12px; font-weight: 800; }
-    .quiz-option.correct { border-color: #70b3a7; background: #eaf7f3; color: #285b52; }
-    .quiz-option.wrong { border-color: #dfa397; background: #fff0ec; color: #834236; }
-    .quiz-feedback { min-height: 24px; margin: 14px 0 0; color: var(--muted); font-size: 13px; }
-    .quiz-feedback.good { color: #247064; font-weight: 700; }
-    .quiz-feedback.bad { color: #a04b3c; font-weight: 700; }
-    .sources { padding: 50px 0; background: #e9f0f3; }
-    .sources h2 { margin: 0 0 8px; font-size: 21px; }
-    .sources-intro { margin-bottom: 20px; color: var(--muted); font-size: 14px; }
-    .source-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .source-link { display: block; min-height: 72px; padding: 14px 15px; border: 1px solid #d2dee4; border-radius: 10px; background: rgba(255,255,255,.66); color: var(--ink); text-decoration: none; transition: background .18s ease, border-color .18s ease; }
-    .source-link:hover { border-color: #91bdca; background: white; }
-    .source-link strong { display: block; font-size: 13px; }
-    .source-link span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
-    .method-note { margin: 17px 0 0; color: #627887; font-size: 12px; }
-    footer { padding: 20px 0 28px; background: #e9f0f3; color: #657a88; font-size: 12px; }
-    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 1px solid #d1dde3; padding-top: 15px; }
-    .footer-inner a { color: #47697b; }
-    .lab-card { border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); overflow: hidden; }
-    .lab-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding: 23px 25px 12px; }
-    .lab-card-head h3 { margin: 0 0 4px; font-size: 21px; }
-    .lab-card-head p { margin: 0; color: var(--muted); font-size: 13px; }
-    .lab-body { padding: 10px 24px 23px; }
-    .switch-tabs, .topic-switch, .qos-switch, .transport-switch { display: flex; flex-wrap: wrap; gap: 7px; }
-    .switch-tabs { padding: 0 24px 15px; }
-    .switch-tabs button, .topic-switch button, .qos-switch button, .transport-switch button { min-height: 39px; padding: 8px 12px; border: 1px solid #cbd9df; border-radius: 9px; background: white; color: var(--ink-soft); cursor: pointer; font-size: 13px; font-weight: 700; }
-    .switch-tabs button[aria-pressed="true"], .topic-switch button[aria-pressed="true"], .qos-switch button[aria-pressed="true"], .transport-switch button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: white; }
-    .switch-diagram { display: block; width: 100%; height: auto; border: 1px solid #e3ebef; border-radius: 12px; background: #f7fafb; }
-    .switch-diagram text, .csma-diagram text, .security-diagram text, .mqtt-diagram text { font-family: var(--font); }
-    .switch-link, .csma-wire, .security-wire, .mqtt-wire { fill: none; stroke: #a9bdc7; stroke-width: 3; stroke-linecap: round; }
-    .switch-link.active, .mqtt-wire.active { stroke: #138a93; stroke-dasharray: 8 6; animation: dash .8s linear infinite; }
-    .switch-node, .mqtt-node { fill: #fff; stroke: #a9bdc7; stroke-width: 1.5; }
-    .switch-node.core, .mqtt-node.core { fill: var(--navy); stroke: var(--navy); }
-    .switch-label, .mqtt-label { fill: #39586a; font-size: 12px; font-weight: 750; }
-    .switch-small, .mqtt-small { fill: #718696; font-size: 10px; }
-    .switch-packet { fill: #e4a046; stroke: white; stroke-width: 1.5; }
-    .lab-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding-top: 12px; }
-    .lab-controls .button { min-height: 38px; padding: 7px 12px; font-size: 13px; }
-    .lab-status { min-height: 22px; margin: 9px 0 0; color: var(--muted); font-size: 13px; }
-    .principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
-    .principle { padding: 13px 14px; border: 1px solid #e1e9ed; border-radius: 10px; background: #fbfcfd; }
-    .principle strong { display: block; font-size: 13px; }
-    .principle p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
-    .csma-grid { display: grid; grid-template-columns: 1fr .72fr; gap: 18px; align-items: start; }
-    .csma-surface { padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: var(--shadow); }
-    .csma-diagram { display: block; width: 100%; height: auto; border-radius: 11px; background: #f5f9fa; }
-    .csma-host { fill: white; stroke: #a9bdc7; stroke-width: 1.5; }
-    .csma-host.sending { fill: #e0f3f0; stroke: #3fa299; }
-    .csma-packet { fill: #d39232; opacity: 0; }
-    .csma-packet.visible { opacity: 1; }
-    .csma-collision { fill: #ffe9df; stroke: #d77a5e; stroke-width: 1.5; opacity: 0; }
-    .csma-collision.visible { opacity: 1; }
-    .csma-controls { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 13px; }
-    .csma-controls .button { min-height: 40px; padding: 8px 13px; font-size: 13px; }
-    .csma-side { padding: 20px; border: 1px solid #cbdbe2; border-radius: 15px; background: #eaf3f6; }
-    .csma-side h3 { margin-bottom: 8px; font-size: 19px; }
-    .csma-side p { color: #415e6f; font-size: 13px; }
-    .csma-steps { display: grid; gap: 8px; margin: 15px 0 0; padding: 0; list-style: none; counter-reset: step; }
-    .csma-steps li { position: relative; padding: 8px 10px 8px 35px; border-radius: 9px; background: rgba(255,255,255,.75); color: #536b7a; font-size: 12px; counter-increment: step; }
-    .csma-steps li::before { content: counter(step); position: absolute; left: 10px; top: 7px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #dcebef; color: #31566a; font-size: 10px; font-weight: 800; }
-    .csma-steps li.current { background: white; color: var(--ink); box-shadow: 0 1px 4px rgba(20,40,50,.09); }
-    .three-way { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
-    .three-way article { padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: white; }
-    .three-way article strong { display: block; margin-bottom: 6px; font-size: 14px; }
-    .three-way article p { margin: 0; color: var(--muted); font-size: 12px; }
-    .trunk-inspector { display: grid; grid-template-columns: .9fr 1.1fr; gap: 18px; margin-top: 18px; }
-    .trunk-steps { display: grid; gap: 8px; }
-    .trunk-steps button { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; min-height: 56px; padding: 11px 12px; border: 1px solid #d7e2e8; border-radius: 10px; background: white; color: var(--ink-soft); text-align: left; cursor: pointer; }
-    .trunk-steps button[aria-pressed="true"] { border-color: #70b6bd; background: #eef8f7; color: var(--ink); }
-    .trunk-steps b { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 7px; background: #e4eef2; font-size: 12px; }
-    .trunk-steps strong { display: block; font-size: 13px; }
-    .trunk-steps small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
-    .frame-inspector { padding: 17px; border: 1px solid #cbd9df; border-radius: 12px; background: #f8fbfc; }
-    .frame-inspector h4 { margin: 0 0 10px; font-size: 14px; }
-    .frame-track { display: flex; flex-wrap: wrap; gap: 5px; }
-    .frame-field { display: inline-flex; flex-direction: column; gap: 3px; min-height: 53px; padding: 7px 9px; border: 1px solid #d7e4e9; border-radius: 7px; background: white; color: #38576a; font: 11px/1.35 ui-monospace, Consolas, monospace; }
-    .frame-field small { color: #7a8d99; font: 10px/1.2 var(--font); }
-    .frame-field.tagged { border-color: #d9a34e; background: #fff4e0; color: #76500e; }
-    .frame-field.active { border-color: #3d9ca1; box-shadow: 0 0 0 2px rgba(61,156,161,.16); }
-    .tag-callout { margin: 12px 0 0; color: #5d7180; font-size: 12px; }
-    .security-grid { display: grid; grid-template-columns: 210px 1fr; gap: 18px; align-items: start; }
-    .topic-switch { display: grid; align-content: start; }
-    .security-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: var(--shadow); }
-    .security-panel-head { padding: 22px 24px 7px; }
-    .security-panel-head h3 { margin: 0 0 6px; font-size: 21px; }
-    .security-panel-head p { margin: 0; color: var(--muted); font-size: 13px; }
-    .security-diagram { display: block; width: calc(100% - 36px); height: auto; margin: 15px 18px 0; border: 1px solid #e1e9ed; border-radius: 11px; background: #f7fafb; }
-    .security-wire.active { stroke: #bd644e; stroke-dasharray: 8 6; animation: dash .8s linear infinite; }
-    .security-wire.safe { stroke: #168b7c; }
-    .security-node { fill: white; stroke: #a9bdc7; stroke-width: 1.4; }
-    .security-node.core { fill: var(--navy); stroke: var(--navy); }
-    .security-copy { padding: 15px 24px 22px; color: var(--ink-soft); font-size: 13px; }
-    .security-copy ul { padding-left: 19px; margin: 8px 0 0; }
-    .security-copy li + li { margin-top: 4px; }
-    .defense-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 24px 19px; padding: 12px 14px; border: 1px solid #d5e2e7; border-radius: 10px; background: #f6f9fa; }
-    .defense-toggle span { color: var(--ink-soft); font-size: 13px; font-weight: 700; }
-    .defense-toggle button { min-height: 36px; padding: 7px 11px; border: 0; border-radius: 8px; background: #176f78; color: white; cursor: pointer; font-size: 12px; font-weight: 750; }
-    .mqtt-layout { display: grid; grid-template-columns: 1.08fr .92fr; gap: 18px; align-items: start; }
-    .mqtt-card { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: var(--shadow); }
-    .mqtt-diagram { display: block; width: calc(100% - 36px); height: auto; margin: 12px 18px 0; border: 1px solid #e3ebef; border-radius: 11px; background: #f7fafb; }
-    .mqtt-stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 18px 0; }
-    .mqtt-stepper .button { min-height: 37px; padding: 6px 10px; font-size: 12px; }
-    .mqtt-status { min-height: 47px; padding: 9px 19px 15px; color: var(--ink-soft); font-size: 13px; }
-    .qos-switch { padding: 0 18px 13px; }
-    .qos-trace { display: grid; gap: 7px; padding: 0 18px 19px; }
-    .qos-row { display: flex; align-items: center; justify-content: space-between; gap: 9px; min-height: 37px; padding: 7px 10px; border-radius: 8px; background: #f0f5f7; color: #536c7b; font-size: 12px; }
-    .qos-row.active { background: #e1f3f0; color: #1d655d; font-weight: 750; }
-    .qos-row span:first-child { font-family: ui-monospace, Consolas, monospace; }
-    .stack-card { padding: 22px; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: var(--shadow); }
-    .stack-card h3 { margin: 0 0 6px; font-size: 20px; }
-    .stack-card > p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
-    .stack-list { display: grid; gap: 6px; }
-    .stack-layer { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: start; padding: 9px 10px; border: 1px solid #e1e9ed; border-radius: 8px; background: #f8fafb; text-align: left; cursor: pointer; }
-    .stack-layer[aria-pressed="true"] { border-color: #72b9bf; background: #ebf7f6; }
-    .stack-layer strong { font-size: 12px; }
-    .stack-layer span { color: #667d8b; font-size: 11px; }
-    .stack-detail { min-height: 76px; margin-top: 11px; padding: 12px; border-radius: 9px; background: var(--navy); color: #d2e6e9; font: 12px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
-    .performance-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: 18px; align-items: start; }
-    .controls-card, .metrics-card { padding: 22px; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: var(--shadow); }
-    .controls-card h3, .metrics-card h3 { margin: 0 0 14px; font-size: 19px; }
-    .range-row { margin: 15px 0; }
-    .range-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 5px; color: var(--ink-soft); font-size: 13px; font-weight: 700; }
-    .range-label output { color: var(--blue-strong); font-variant-numeric: tabular-nums; }
-    input[type="range"] { width: 100%; accent-color: var(--blue-strong); }
-    .sample-note { margin: 13px 0 0; color: var(--muted); font-size: 11px; }
-    .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-    .metric { min-height: 96px; padding: 13px; border: 1px solid #e0e9ed; border-radius: 10px; background: #f9fbfc; }
-    .metric small { display: block; color: var(--muted); font-size: 11px; font-weight: 750; }
-    .metric strong { display: block; margin: 6px 0 3px; color: var(--ink); font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .metric span { display: block; color: #718594; font-size: 11px; }
-    .rate-compare { display: grid; gap: 11px; margin-top: 16px; }
-    .rate-line { display: grid; grid-template-columns: 95px 1fr 62px; gap: 9px; align-items: center; color: var(--ink-soft); font-size: 12px; }
-    .rate-track { height: 13px; overflow: hidden; border-radius: 99px; background: #e8eef1; }
-    .rate-fill { height: 100%; width: 0; border-radius: inherit; background: #147da3; transition: width .25s ease; }
-    .rate-fill.goodput { background: #16857a; }
-    .rate-line output { text-align: right; color: var(--ink); font-weight: 750; font-variant-numeric: tabular-nums; }
-    .packet-sample { display: grid; grid-template-columns: repeat(20, minmax(5px, 1fr)); gap: 4px; margin-top: 14px; padding: 11px; border: 1px solid #e2eaee; border-radius: 10px; background: #f8fafb; }
-    .packet-sample span { display: block; height: 8px; border-radius: 3px; background: #42a99b; opacity: .8; }
-    .packet-sample span.lost { background: #ce745e; opacity: 1; }
-    .packet-sample span.sent { animation: packetFlash .48s ease-out; }
-    @keyframes packetFlash { 0% { transform: scaleY(2.1); } 100% { transform: scaleY(1); } }
-    .path-examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 15px; }
-    .path-example { padding: 12px; border-radius: 9px; background: #f0f5f7; }
-    .path-example strong { display: block; margin-bottom: 4px; font-size: 12px; }
-    .path-example span { color: var(--muted); font-size: 11px; }
-    .evidence-lab { margin-top: 20px; padding: 22px; border: 1px solid var(--line); border-radius: 15px; background: #fff; box-shadow: var(--shadow); }
-    .evidence-head h3 { margin: 6px 0; font-size: 20px; }
-    .evidence-head p { margin: 0; color: var(--muted); font-size: 13px; }
-    .evidence-layout { display: grid; grid-template-columns: 185px 1fr; gap: 15px; margin-top: 16px; }
-    .evidence-tabs { display: grid; align-content: start; gap: 7px; }
-    .evidence-tabs button { min-height: 42px; padding: 9px 11px; border: 1px solid #d7e2e9; border-radius: 9px; background: #f8fafb; color: var(--ink-soft); text-align: left; cursor: pointer; font-size: 12px; font-weight: 750; }
-    .evidence-tabs button[aria-pressed="true"] { border-color: #72b9bf; background: #ebf7f6; color: var(--ink); }
-    .evidence-console { min-height: 112px; overflow-x: auto; margin: 0; padding: 14px; border-radius: 10px; background: var(--navy); color: #d3e8e9; font: 12px/1.65 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
-    .evidence-interpretation { margin: 10px 0 0; color: var(--ink-soft); font-size: 13px; }
-    .quiz-progress { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; color: var(--muted); font-size: 12px; }
-    .quiz-card .button { min-height: 40px; margin-top: 8px; padding: 7px 13px; font-size: 13px; }
-    .nav { max-width: 72%; overflow-x: auto; scrollbar-width: none; }
-    .nav::-webkit-scrollbar { display: none; }
-    @media (max-width: 900px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 30px; }
-      .hero { padding-top: 55px; }
-      .hero-board { max-width: 660px; }
-      .workbench { grid-template-columns: 1fr; }
-      .device-list { display: flex; gap: 8px; overflow-x: auto; padding: 2px 1px 8px; scrollbar-width: thin; }
-      .device-tab { width: auto; min-width: 130px; }
-      .device-card { min-height: initial; }
-      .topology-layout { grid-template-columns: 1fr; }
-      .topology-tabs { display: flex; overflow-x: auto; gap: 7px; padding-bottom: 2px; }
-      .topology-tab { min-width: max-content; }
-      .vlan-grid, .route-grid { grid-template-columns: 1fr; }
-      .vlan-aside, .route-aside { min-height: 0; }
-      .csma-grid, .trunk-inspector, .mqtt-layout, .performance-layout { grid-template-columns: 1fr; }
-      .evidence-layout { grid-template-columns: 1fr; }
-      .security-grid { grid-template-columns: 1fr; }
-      .topic-switch { display: flex; }
-    }
-    @media (max-width: 640px) {
-      .shell { width: min(100% - 30px, 1160px); }
-      .topbar { height: 61px; }
-      .topbar-inner { gap: 8px; }
-      .brand-copy span { display: none; }
-      .nav { gap: 1px; }
-      .nav a { padding: 8px 8px; font-size: 12px; }
-      .nav { max-width: 70%; }
-      .hero { padding: 47px 0 34px; }
-      h1 { font-size: clamp(36px, 10vw, 48px); }
-      .hero-copy { font-size: 16px; }
-      .hero-board { padding: 16px; }
-      .section { padding: 57px 0; }
-      .section-head p { font-size: 15px; }
-      .device-card-top { padding: 20px 18px 14px; }
-      .device-card-top h3 { font-size: 24px; }
-      .device-visual-wrap { margin: 0 12px; padding: 4px 5px; }
-      .device-detail { grid-template-columns: 1fr; gap: 12px; padding: 16px 18px 20px; }
-      .compare-strip { grid-template-columns: repeat(2, 1fr); }
-      .compare-item { min-height: 78px; }
-      .note-bar { display: block; }
-      .note-bar strong { display: block; margin-bottom: 3px; }
-      .topology-panel-top { padding: 19px 17px 0; }
-      .topology-svg-wrap { padding-inline: 8px; }
-      .topology-foot { grid-template-columns: 1fr; }
-      .topology-fact { padding: 12px 17px; }
-      .topology-fact + .topology-fact { border-left: 0; border-top: 1px solid #e6edf0; }
-      .vlan-card, .route-card { padding: 15px; }
-      .vlan-card-head { align-items: flex-start; flex-direction: column; }
-      .route-heading { align-items: flex-start; flex-direction: column; }
-      .quiz-wrap { grid-template-columns: 1fr; }
-      .quiz-intro { position: static; }
-      .quiz-card { padding: 19px; }
-      .source-grid { grid-template-columns: 1fr; }
-      .principle-grid, .three-way, .path-examples { grid-template-columns: 1fr; }
-      .lab-card-head { padding: 18px 17px 10px; }
-      .lab-body { padding: 7px 14px 17px; }
-      .switch-tabs { padding: 0 14px 11px; }
-      .security-panel-head { padding: 18px 17px 5px; }
-      .security-copy { padding: 13px 17px 18px; }
-      .defense-toggle { margin: 0 17px 16px; }
-      .stack-card, .controls-card, .metrics-card { padding: 17px; }
-      .stack-layer { grid-template-columns: 92px 1fr; }
-      .metric strong { font-size: 19px; }
-      .rate-line { grid-template-columns: 75px 1fr 58px; }
-      .evidence-lab { padding: 16px; }
-      .evidence-tabs { display: flex; overflow-x: auto; }
-      .evidence-tabs button { flex: 0 0 auto; }
-      .footer-inner { align-items: flex-start; flex-direction: column; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="shell topbar-inner">
-      <a class="brand" href="#top" aria-label="網路現場手冊首頁">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="5" cy="5" r="1.8" fill="currentColor"/><circle cx="19" cy="5" r="1.8" fill="currentColor"/><circle cx="5" cy="19" r="1.8" fill="currentColor"/><circle cx="19" cy="19" r="1.8" fill="currentColor"/><path d="M10.5 10.5 6.4 6.4m7.1 4.1 4.1-4.1m-7.1 7.1-4.1 4.1m7.1-4.1 4.1 4.1" stroke="currentColor" stroke-width="1.5"/></svg></span>
-        <span class="brand-copy"><strong>網路現場手冊</strong><span>NETWORK FIELD GUIDE</span></span>
-      </a>
-      <nav class="nav" aria-label="主要導覽">
-        <a href="#devices">設備</a><a href="#switching">交換方式</a><a href="#csma">CSMA/CD</a><a href="#topologies">拓樸</a><a href="#vlan">VLAN / Trunk</a><a href="#l2-health">二層風險</a><a href="#routing">Routing</a><a href="#mqtt">MQTT</a><a href="#performance">效能</a><a class="nav-quiz" href="#quiz">小測驗</a>
-      </nav>
-    </div>
-  </header>
-  <main id="top">
-    <section class="hero">
-      <div class="shell hero-grid">
-        <div>
-          <span class="eyebrow">網路基礎・互動圖鑑</span>
-          <h1>每個封包，<br>都在找對的<span>下一站。</span></h1>
-          <p class="hero-copy">從 Hub 裡的碰撞、交換器上的 802.1Q 標籤，到 MQTT 感測資料如何穿過 Router。沿著一趟封包旅程，看懂設備、協定、媒介與效能指標各自改變了什麼。</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#devices">開始走一趟資料旅程 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            <a class="button button-secondary" href="#topologies">先看網路拓樸</a>
-          </div>
-          <p class="hero-note">互動實驗：CSMA/CD・VLAN Trunk・MQTT QoS・Bandwidth / RTT / Loss</p>
-        </div>
-        <div class="hero-board" aria-label="資料由用戶端經過交換器與路由器前往網際網路的示意圖">
-          <div class="board-head"><strong>一封資料，逐站轉送</strong><span>LAN → WAN</span></div>
-          <svg class="mini-network" viewBox="0 0 550 190" role="img" aria-label="用戶端、交換器、路由器、網際網路與伺服器的連線">
-            <path class="wire" d="M72 92H170M226 92H309M365 92H442"/><path class="wire" d="M198 70V39M198 114v34"/>
-            <rect class="node" x="20" y="65" width="52" height="54" rx="12"/><rect class="core" x="170" y="63" width="56" height="58" rx="12"/><rect class="core" x="309" y="63" width="56" height="58" rx="12"/>
-            <circle class="node" cx="198" cy="35" r="13"/><circle class="node" cx="198" cy="153" r="13"/>
-            <path class="cloud" d="M435 103c-15 0-22-9-22-20 0-10 7-18 18-20 4-15 16-23 29-23 14 0 24 8 28 20 13 1 22 9 22 21 0 13-10 22-24 22z"/>
-            <text x="46" y="135" text-anchor="middle" fill="#385164" font-size="11" font-weight="700">用戶端</text><text x="198" y="135" text-anchor="middle" fill="#385164" font-size="11" font-weight="700">Switch</text><text x="337" y="135" text-anchor="middle" fill="#385164" font-size="11" font-weight="700">Router</text><text x="463" y="119" text-anchor="middle" fill="#385164" font-size="10" font-weight="700">網際網路</text>
-            <text x="218" y="39" fill="#6c8190" font-size="9">Wi-Fi</text><text x="219" y="156" fill="#6c8190" font-size="9">有線端點</text><circle class="packet" cx="72" cy="92" r="5"/>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#12283a" />
+    <meta
+      name="description"
+      content="從設備、Frame Relay、CSMA/CD、802.1Q Trunk、VLAN Hopping、Broadcast Storm 到 MQTT 與網路效能，透過互動案例看懂資料怎麼傳。"
+    />
+    <title>網路設備互動圖鑑｜網路現場手冊</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="brand" href="#top" aria-label="網路現場手冊首頁">
+          <span class="brand-mark" aria-hidden="true"
+            ><svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+              <circle cx="5" cy="5" r="1.8" fill="currentColor" />
+              <circle cx="19" cy="5" r="1.8" fill="currentColor" />
+              <circle cx="5" cy="19" r="1.8" fill="currentColor" />
+              <circle cx="19" cy="19" r="1.8" fill="currentColor" />
+              <path
+                d="M10.5 10.5 6.4 6.4m7.1 4.1 4.1-4.1m-7.1 7.1-4.1 4.1m7.1-4.1 4.1 4.1"
+                stroke="currentColor"
+                stroke-width="1.5"
+              /></svg
+          ></span>
+          <span class="brand-copy"
+            ><strong>網路現場手冊</strong><span>NETWORK FIELD GUIDE</span></span
+          >
+        </a>
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="開啟章節導覽"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M4 7h16M4 12h16M4 17h16"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
           </svg>
-          <div class="board-caption"><span class="tag">MAC：區網內找介面</span><span class="tag teal">IP：跨網路找目的地</span><span class="tag amber">Frame：每一跳都會換封裝</span></div>
-        </div>
+          <span>章節</span>
+        </button>
+        <nav class="nav" id="primary-nav" aria-label="主要導覽">
+          <a href="#devices">設備</a><a href="#switching">交換方式</a
+          ><a href="#frame-relay">Frame Relay</a><a href="#csma">CSMA/CD</a
+          ><a href="#topologies">拓樸</a><a href="#vlan">VLAN / Trunk</a
+          ><a href="#l2-health">二層風險</a><a href="#routing">Routing</a
+          ><a href="#mqtt">MQTT</a><a href="#performance">效能</a
+          ><a class="nav-quiz" href="#quiz">小測驗</a>
+          <button
+            class="theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-pressed="false"
+          >
+            深色模式
+          </button>
+        </nav>
       </div>
-    </section>
-
-    <section class="section" id="devices">
-      <div class="shell">
-        <div class="section-head">
-          <span class="kicker">01 / 網路設備</span>
-          <h2>同一趟旅程，不同設備各司其職</h2>
-          <p>選一台設備，看它讀什麼、轉送到哪裡，以及容易被混淆的地方。這些角色描述的是典型功能；實際家用機常把數種功能整合在同一台機器裡。</p>
-        </div>
-        <div class="workbench">
-          <div class="device-list" role="tablist" aria-label="選擇網路設備" aria-orientation="vertical" id="device-tabs"></div>
-          <article class="device-card" aria-live="polite">
-            <div class="device-card-top"><div><span class="kicker" id="device-kicker">訊號延伸</span><h3 id="device-title">集線器 Hub</h3><p id="device-subtitle">把收到的訊號送往所有連接埠</p></div><span class="layer-badge" id="device-layer">OSI 第 1 層・實體層</span></div>
-            <div class="device-visual-wrap">
-              <svg id="device-diagram" viewBox="0 0 760 230" role="img" aria-label="選取設備的資料傳遞示意圖"></svg>
-              <div class="diagram-controls"><button class="button button-secondary" id="device-play" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="currentColor"/></svg>播放一筆資料</button><span class="flow-status" id="device-flow-status" aria-live="polite">觀察它如何處理剛收到的訊框。</span></div>
+    </header>
+    <main id="top">
+      <section class="hero">
+        <div class="shell hero-grid">
+          <div>
+            <span class="eyebrow">網路基礎・互動圖鑑</span>
+            <h1>每個封包，<br />都在找對的<span>下一站。</span></h1>
+            <p class="hero-copy">
+              從 Hub 裡的碰撞、交換器上的 802.1Q 標籤，到 MQTT 感測資料如何穿過
+              Router。沿著一趟封包旅程，看懂設備、協定、媒介與效能指標各自改變了什麼。
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#devices"
+                >開始走一趟資料旅程
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M5 12h13m-5-5 5 5-5 5"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg
+              ></a>
+              <a class="button button-secondary" href="#topologies"
+                >先看網路拓樸</a
+              >
             </div>
-            <div class="device-detail"><div class="detail-main"><h4>它做什麼</h4><p id="device-description"></p><div class="board-caption" id="device-tags"></div></div><aside class="detail-side"><h4 id="device-aside-title">注意這個差異</h4><p id="device-aside"></p></aside></div>
-          </article>
-        </div>
-        <div class="compare-strip" aria-label="網路設備功能速查">
-          <div class="compare-item"><strong>Hub / Repeater</strong><span>重現或散送訊號，不看 MAC 位址。</span></div>
-          <div class="compare-item"><strong>Bridge / Switch</strong><span>讀 MAC 位址，在同一個 L2 網域轉送訊框。</span></div>
-          <div class="compare-item"><strong>Router</strong><span>讀目的 IP，選擇通往另一個網路的下一跳。</span></div>
-          <div class="compare-item"><strong>Gateway</strong><span>「網路出口／轉換點」的泛稱；常見是預設路由器。</span></div>
-        </div>
-        <div class="note-bar"><strong>先記住這個心法</strong><span>Layer 1 讓位元變成可傳送的訊號；Layer 2 以 MAC 在區網送 Frame；Layer 3 以 IP 在網路間送 Packet。模型是學習工具，不代表每台實體設備只做一層工作。</span></div>
-      </div>
-    </section>
-
-    <section class="section section-white" id="topologies">
-      <div class="shell">
-        <div class="section-head">
-          <span class="kicker">02 / 網路拓樸</span>
-          <h2>連線長相，決定資料可走的路</h2>
-          <p>拓樸描述節點與連線的排列方式，不是傳輸協定。切換不同結構，看看資料的路徑與單點故障有何不同。</p>
-        </div>
-        <div class="topology-layout">
-          <div class="topology-tabs" role="tablist" aria-label="選擇網路拓樸" id="topology-tabs"></div>
-          <div class="topology-panel" role="tabpanel" aria-live="polite">
-            <div class="topology-panel-top"><div><h3 id="topology-title">星狀 Star</h3><p id="topology-summary"></p></div><span class="topo-chip" id="topology-context">常見於交換式 LAN</span></div>
-            <div class="topology-svg-wrap"><svg id="topology-diagram" viewBox="0 0 600 260" role="img" aria-label="所選網路拓樸的連線示意"></svg></div>
-            <div class="topology-actions"><button type="button" id="topology-play">播放一筆傳輸</button></div>
-            <div class="topology-foot"><div class="topology-fact"><small>優點</small><p id="topology-advantage"></p></div><div class="topology-fact"><small>代價 / 風險</small><p id="topology-tradeoff"></p></div><div class="topology-fact"><small>故障時</small><p id="topology-failure"></p></div></div>
+            <p class="hero-note">
+              互動實驗：CSMA/CD・VLAN Trunk・MQTT QoS・Bandwidth / RTT / Loss
+            </p>
+          </div>
+          <div
+            class="hero-board"
+            aria-label="資料由用戶端經過交換器與路由器前往網際網路的示意圖"
+          >
+            <div class="board-head">
+              <strong>一封資料，逐站轉送</strong><span>LAN → WAN</span>
+            </div>
+            <svg
+              class="mini-network"
+              viewBox="0 0 550 190"
+              role="img"
+              aria-label="用戶端、交換器、路由器、網際網路與伺服器的連線"
+            >
+              <path class="wire" d="M72 92H170M226 92H309M365 92H442" />
+              <path class="wire" d="M198 70V39M198 114v34" />
+              <rect class="node" x="20" y="65" width="52" height="54" rx="12" />
+              <rect
+                class="core"
+                x="170"
+                y="63"
+                width="56"
+                height="58"
+                rx="12"
+              />
+              <rect
+                class="core"
+                x="309"
+                y="63"
+                width="56"
+                height="58"
+                rx="12"
+              />
+              <circle class="node" cx="198" cy="35" r="13" />
+              <circle class="node" cx="198" cy="153" r="13" />
+              <path
+                class="cloud"
+                d="M435 103c-15 0-22-9-22-20 0-10 7-18 18-20 4-15 16-23 29-23 14 0 24 8 28 20 13 1 22 9 22 21 0 13-10 22-24 22z"
+              />
+              <text
+                x="46"
+                y="135"
+                text-anchor="middle"
+                fill="#385164"
+                font-size="11"
+                font-weight="700"
+              >
+                用戶端
+              </text>
+              <text
+                x="198"
+                y="135"
+                text-anchor="middle"
+                fill="#385164"
+                font-size="11"
+                font-weight="700"
+              >
+                Switch
+              </text>
+              <text
+                x="337"
+                y="135"
+                text-anchor="middle"
+                fill="#385164"
+                font-size="11"
+                font-weight="700"
+              >
+                Router
+              </text>
+              <text
+                x="463"
+                y="119"
+                text-anchor="middle"
+                fill="#385164"
+                font-size="10"
+                font-weight="700"
+              >
+                網際網路
+              </text>
+              <text x="218" y="39" fill="#6c8190" font-size="9">Wi-Fi</text>
+              <text x="219" y="156" fill="#6c8190" font-size="9">有線端點</text>
+              <circle class="packet" cx="72" cy="92" r="5" />
+            </svg>
+            <div class="board-caption">
+              <span class="tag">MAC：區網內找介面</span
+              ><span class="tag teal">IP：跨網路找目的地</span
+              ><span class="tag amber">Frame：每一跳都會換封裝</span>
+            </div>
           </div>
         </div>
-        <p class="topology-note"><strong>實體拓樸 ≠ 邏輯拓樸。</strong>例如交換器接線常呈星狀，但傳統 Hub 會把收到的訊號送到其他埠，邏輯上共享媒介；實際網路也常是星狀、樹狀與部分網狀混合。</p>
-      </div>
-    </section>
+      </section>
 
-    <section class="section" id="switching">
-      <div class="shell">
-        <div class="section-head"><span class="kicker">03 / 交換方式</span><h2>同一份資料，可以用三種方式穿越網路</h2><p>差別不只是「有沒有切小包」，而是每個交換節點何時能開始轉送、頻寬是否先保留，以及流量如何共享鏈路。</p></div>
-        <div class="lab-card">
-          <div class="lab-card-head"><div><h3 id="switching-title">封包交換 Packet Switching</h3><p id="switching-summary">把訊息切成小封包；節點收到一包就能繼續轉送，鏈路可由多個流量按需共用。</p></div><span class="topo-chip">逐跳・Store and Forward</span></div>
-          <div class="switch-tabs" role="group" aria-label="選擇交換方式"><button type="button" data-switching="circuit" aria-pressed="false">電路交換</button><button type="button" data-switching="message" aria-pressed="false">訊息交換</button><button type="button" data-switching="packet" aria-pressed="true">封包交換</button></div>
-          <div class="lab-body">
-            <svg class="switch-diagram" id="switching-diagram" viewBox="0 0 760 220" role="img" aria-label="電路、訊息或封包透過兩個中間交換節點前往目的端的示意圖"></svg>
-            <div class="lab-controls"><button class="button button-secondary" id="switching-next" type="button">下一步</button><button class="button button-primary" id="switching-play" type="button">播放傳輸</button></div>
-            <p class="lab-status" id="switching-status" aria-live="polite">封包 1、2、3 依序穿越節點；第一包到達後，後續封包可與其他鏈路傳輸重疊。</p>
-            <div class="principle-grid"><article class="principle"><strong>電路交換 Circuit</strong><p>傳輸前建立端到端電路並保留資源；通話期間路徑固定，閒置時保留的容量也無法給其他流量使用。</p></article><article class="principle"><strong>訊息交換 Message</strong><p>整則訊息逐節點儲存再轉送；中間節點要先收完整則訊息，才開始送下一段。</p></article><article class="principle"><strong>封包交換 Packet</strong><p>把訊息分成帶標頭的封包；節點逐包轉送，鏈路按需共用，可能排隊、掉包或亂序，再由端點協定處理。</p></article></div>
-            <div class="note-bar"><strong>常見對應</strong><span>經典電話網路常用來說明電路交換；傳統 store-and-forward 系統說明訊息交換；IP 網際網路則以封包交換為核心。現代語音服務也常建立在封包網路上，不要把「電話」直接等同所有今日電話系統。</span></div>
+      <section class="section" id="devices">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">01 / 網路設備</span>
+            <h2>同一趟旅程，不同設備各司其職</h2>
+            <p>
+              選一台設備，看它讀什麼、轉送到哪裡，以及容易被混淆的地方。這些角色描述的是典型功能；實際家用機常把數種功能整合在同一台機器裡。
+            </p>
+          </div>
+          <div class="workbench">
+            <div
+              class="device-list"
+              role="tablist"
+              aria-label="選擇網路設備"
+              aria-orientation="vertical"
+              id="device-tabs"
+            ></div>
+            <article class="device-card" aria-live="polite">
+              <div class="device-card-top">
+                <div>
+                  <span class="kicker" id="device-kicker">訊號延伸</span>
+                  <h3 id="device-title">集線器 Hub</h3>
+                  <p id="device-subtitle">把收到的訊號送往所有連接埠</p>
+                </div>
+                <span class="layer-badge" id="device-layer"
+                  >OSI 第 1 層・實體層</span
+                >
+              </div>
+              <div class="device-visual-wrap">
+                <svg
+                  id="device-diagram"
+                  viewBox="0 0 760 250"
+                  role="img"
+                  aria-label="選取設備的資料傳遞示意圖"
+                ></svg>
+                <div class="diagram-controls">
+                  <button
+                    class="button button-secondary"
+                    id="device-play"
+                    type="button"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="m8 5 11 7-11 7V5Z" fill="currentColor" /></svg
+                    >播放一筆資料</button
+                  ><span
+                    class="flow-status"
+                    id="device-flow-status"
+                    aria-live="polite"
+                    >觀察它如何處理剛收到的訊框。</span
+                  >
+                </div>
+              </div>
+              <div class="device-detail">
+                <div class="detail-main">
+                  <h4>它做什麼</h4>
+                  <p id="device-description"></p>
+                  <div class="board-caption" id="device-tags"></div>
+                </div>
+                <aside class="detail-side">
+                  <h4 id="device-aside-title">注意這個差異</h4>
+                  <p id="device-aside"></p>
+                </aside>
+              </div>
+            </article>
+          </div>
+          <div class="compare-strip" aria-label="網路設備功能速查">
+            <div class="compare-item">
+              <strong>Hub / Repeater</strong
+              ><span>重現或散送訊號，不看 MAC 位址。</span>
+            </div>
+            <div class="compare-item">
+              <strong>Bridge / Switch</strong
+              ><span>讀 MAC 位址，在同一個 L2 網域轉送訊框。</span>
+            </div>
+            <div class="compare-item">
+              <strong>Router</strong
+              ><span>讀目的 IP，選擇通往另一個網路的下一跳。</span>
+            </div>
+            <div class="compare-item">
+              <strong>Gateway</strong
+              ><span>「網路出口／轉換點」的泛稱；常見是預設路由器。</span>
+            </div>
+          </div>
+          <div class="note-bar">
+            <strong>先記住這個心法</strong
+            ><span
+              >Layer 1 讓位元變成可傳送的訊號；Layer 2 以 MAC 在區網送
+              Frame；Layer 3 以 IP 在網路間送
+              Packet。模型是學習工具，不代表每台實體設備只做一層工作。</span
+            >
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section section-white" id="csma">
-      <div class="shell">
-        <div class="section-head"><span class="kicker">04 / 媒介存取</span><h2>共享媒介同時有人送：CSMA/CD 怎麼收拾碰撞？</h2><p>Carrier Sense Multiple Access with Collision Detection 是早期半雙工乙太網路的重要媒介存取機制。按下兩個按鈕，比較兩站同時送出與先聽再送的結果。</p></div>
-        <div class="csma-grid">
-          <div class="csma-surface">
-            <svg id="csma-diagram" class="csma-diagram" viewBox="0 0 700 200" role="img" aria-label="兩台主機共享一條半雙工乙太網路媒介"></svg>
-            <div class="csma-controls"><button class="button button-primary" id="csma-collide" type="button">模擬兩站同時送</button><button class="button button-secondary" id="csma-stagger" type="button">模擬先聽後送</button></div>
-            <p class="lab-status" id="csma-status" aria-live="polite">共享媒介目前閒置。兩端先偵測載波，再決定是否傳送。</p>
+      <section class="section section-white" id="topologies">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">02 / 網路拓樸</span>
+            <h2>連線長相，決定資料可走的路</h2>
+            <p>
+              拓樸描述節點與連線的排列方式，不是傳輸協定。切換不同結構，看看資料的路徑與單點故障有何不同。
+            </p>
           </div>
-          <aside class="csma-side"><h3>CSMA/CD 的四步</h3><p>它不是現代每個乙太網路連線的日常流程，而是理解共享媒介與碰撞域的關鍵歷史模型。</p><ol class="csma-steps" id="csma-steps"><li>Carrier Sense：先聽媒介是否忙碌。</li><li>Multiple Access：多個節點共享同一媒介。</li><li>Collision Detection：傳送時仍監聽，偵測到碰撞就停止。</li><li>Binary Exponential Backoff：選隨機等待時槽，再重試。</li></ol></aside>
+          <div class="topology-layout">
+            <div
+              class="topology-tabs"
+              role="tablist"
+              aria-label="選擇網路拓樸"
+              id="topology-tabs"
+            ></div>
+            <div class="topology-panel" role="tabpanel" aria-live="polite">
+              <div class="topology-panel-top">
+                <div>
+                  <h3 id="topology-title">星狀 Star</h3>
+                  <p id="topology-summary"></p>
+                </div>
+                <span class="topo-chip" id="topology-context"
+                  >常見於交換式 LAN</span
+                >
+              </div>
+              <div class="topology-svg-wrap">
+                <svg
+                  id="topology-diagram"
+                  viewBox="0 0 600 260"
+                  role="img"
+                  aria-label="所選網路拓樸的連線示意"
+                ></svg>
+              </div>
+              <div class="topology-actions">
+                <button type="button" id="topology-play">播放一筆傳輸</button>
+              </div>
+              <div class="topology-foot">
+                <div class="topology-fact">
+                  <small>優點</small>
+                  <p id="topology-advantage"></p>
+                </div>
+                <div class="topology-fact">
+                  <small>代價 / 風險</small>
+                  <p id="topology-tradeoff"></p>
+                </div>
+                <div class="topology-fact">
+                  <small>故障時</small>
+                  <p id="topology-failure"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="topology-note">
+            <strong>實體拓樸 ≠ 邏輯拓樸。</strong>例如交換器接線常呈星狀，但傳統
+            Hub
+            會把收到的訊號送到其他埠，邏輯上共享媒介；實際網路也常是星狀、樹狀與部分網狀混合。
+          </p>
         </div>
-        <div class="three-way"><article><strong>Hub + 半雙工</strong><p>各站共享碰撞域；兩站太接近同時送，訊框可能碰撞，CSMA/CD 負責偵測和重試。</p></article><article><strong>Switch + 全雙工</strong><p>交換器把每個埠分成獨立點對點鏈路，可同時收送；正常全雙工乙太網路沒有碰撞，也不使用 CSMA/CD。</p></article><article><strong>Wi-Fi：CSMA/CA</strong><p>無線媒介使用碰撞避免機制而非 CSMA/CD；終端很難一邊發射一邊可靠聽出自己是否撞上另一個訊號。</p></article></div>
-        <div class="note-bar"><strong>退避不是固定等待</strong><span>偵測碰撞後會停止傳送並進入 binary exponential backoff：每次重試從擴大的 slot-time 範圍隨機抽值；多次碰撞仍可能再撞，超過重試上限則丟棄該 Frame。這是傳統半雙工乙太網路的模型，不適用於現代全雙工連線。</span></div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section" id="vlan">
-      <div class="shell">
-        <div class="section-head"><span class="kicker">05 / VLAN 與 Trunk</span><h2>同一台交換器，也能劃出不同區網</h2><p>VLAN 將交換器上的連接埠分成不同的 Layer 2 廣播網域。它是邏輯分段，不是額外拉出一條實體線。</p></div>
-        <div class="vlan-grid">
-          <div class="vlan-card">
-            <div class="vlan-card-head"><strong>同一條交換器上聯，如何承載不同 VLAN？</strong><div class="mode-switch" role="group" aria-label="選擇交換器連線模式"><button type="button" data-mode="access" aria-pressed="true">Access 埠</button><button type="button" data-mode="trunk" aria-pressed="false">Trunk 埠</button></div></div>
-            <svg id="vlan-diagram" viewBox="0 0 650 300" role="img" aria-label="VLAN 10 與 VLAN 20 連接到交換器及另一台交換器的示意圖"></svg>
-            <p class="vlan-copy" id="vlan-copy"></p>
+      <section class="section" id="switching">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">03 / 交換方式</span>
+            <h2>同一份資料，可以用三種方式穿越網路</h2>
+            <p>
+              差別不只是「有沒有切小包」，而是每個交換節點何時能開始轉送、頻寬是否先保留，以及流量如何共享鏈路。
+            </p>
           </div>
-          <aside class="vlan-aside"><div><h3>VLAN 做到分段；路由負責跨段</h3><p>VLAN 10 與 VLAN 20 即使插在同一台交換器，仍是不同的 L2 廣播網域。要互相通信，必須透過具備 Layer 3 能力的設備執行 Inter-VLAN Routing，例如路由器子介面（router-on-a-stick）或 Layer 3 交換器。</p></div><div class="mini-terminal"><span>Switch</span>  access vlan 10<br><span>Trunk</span>  802.1Q tag: 10 / 20<br><span>Router</span>  route between VLANs</div><pre class="config-sample" aria-label="Cisco IOS access 與 trunk 埠設定範例">vlan 999
+          <div class="lab-card">
+            <div class="lab-card-head">
+              <div>
+                <h3 id="switching-title">封包交換 Packet Switching</h3>
+                <p id="switching-summary">
+                  把訊息切成小封包；節點收到一包就能繼續轉送，鏈路可由多個流量按需共用。
+                </p>
+              </div>
+              <span class="topo-chip">逐跳・Store and Forward</span>
+            </div>
+            <div class="switch-tabs" role="group" aria-label="選擇交換方式">
+              <button
+                type="button"
+                data-switching="circuit"
+                aria-pressed="false"
+              >
+                電路交換</button
+              ><button
+                type="button"
+                data-switching="message"
+                aria-pressed="false"
+              >
+                訊息交換</button
+              ><button
+                type="button"
+                data-switching="packet"
+                aria-pressed="true"
+              >
+                封包交換
+              </button>
+            </div>
+            <div class="lab-body">
+              <svg
+                class="switch-diagram"
+                id="switching-diagram"
+                viewBox="0 0 760 220"
+                role="img"
+                aria-label="電路、訊息或封包透過兩個中間交換節點前往目的端的示意圖"
+              ></svg>
+              <div class="lab-controls">
+                <button
+                  class="button button-secondary"
+                  id="switching-next"
+                  type="button"
+                >
+                  下一步</button
+                ><button
+                  class="button button-primary"
+                  id="switching-play"
+                  type="button"
+                >
+                  播放傳輸
+                </button>
+              </div>
+              <p class="lab-status" id="switching-status" aria-live="polite">
+                封包 1、2、3
+                依序穿越節點；第一包到達後，後續封包可與其他鏈路傳輸重疊。
+              </p>
+              <div class="principle-grid">
+                <article class="principle">
+                  <strong>電路交換 Circuit</strong>
+                  <p>
+                    傳輸前建立端到端電路並保留資源；通話期間路徑固定，閒置時保留的容量也無法給其他流量使用。
+                  </p>
+                </article>
+                <article class="principle">
+                  <strong>訊息交換 Message</strong>
+                  <p>
+                    整則訊息逐節點儲存再轉送；中間節點要先收完整則訊息，才開始送下一段。
+                  </p>
+                </article>
+                <article class="principle">
+                  <strong>封包交換 Packet</strong>
+                  <p>
+                    把訊息分成帶標頭的封包；節點逐包轉送，鏈路按需共用，可能排隊、掉包或亂序，再由端點協定處理。
+                  </p>
+                </article>
+              </div>
+              <div class="note-bar">
+                <strong>常見對應</strong
+                ><span
+                  >經典電話網路常用來說明電路交換；傳統 store-and-forward
+                  系統說明訊息交換；IP
+                  網際網路則以封包交換為核心。現代語音服務也常建立在封包網路上，不要把「電話」直接等同所有今日電話系統。</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-white" id="frame-relay">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">04 / WAN 封包交換</span>
+            <h2>Frame Relay：用 DLCI 標識虛擬電路，讓多條邏輯路徑共用 WAN</h2>
+            <p>
+              Frame Relay 是封包交換式 WAN
+              的第二層服務。你可以把它想成電信商網路提供的「虛擬專線」：用戶路由器把
+              Frame 送入網路，服務商依 DLCI 在交換網內轉送。這裡用互動示意追蹤
+              PVC、Frame 標頭與壅塞標記。
+            </p>
+          </div>
+          <div class="frame-relay-layout">
+            <div
+              class="relay-circuit-list"
+              id="relay-circuit-tabs"
+              role="tablist"
+              aria-label="選擇 Frame Relay 虛擬電路"
+            ></div>
+            <article class="relay-canvas">
+              <div class="relay-canvas-head">
+                <div>
+                  <span class="kicker">FRAME RELAY CLOUD / PVC</span>
+                  <h3 id="relay-circuit-title">HQ ↔ Branch B</h3>
+                  <p>邏輯虛擬電路映射在共享的實體 WAN 上</p>
+                </div>
+                <span class="capture-status"
+                  ><span aria-hidden="true"></span
+                  ><span id="relay-pvc-state">PVC ACTIVE</span></span
+                >
+              </div>
+              <svg
+                id="relay-diagram"
+                viewBox="0 0 720 220"
+                role="img"
+                aria-label="總部路由器透過 Frame Relay 雲端連線到遠端分點"
+              ></svg>
+              <div class="relay-controls">
+                <button type="button" id="relay-send">傳送一個 Frame</button>
+                <button
+                  type="button"
+                  id="relay-congestion"
+                  aria-pressed="false"
+                >
+                  模擬網路壅塞
+                </button>
+                <button type="button" id="relay-de-toggle" aria-pressed="false">
+                  DE：一般優先
+                </button>
+              </div>
+              <p class="relay-status" id="relay-status" aria-live="polite">
+                選擇一條 PVC，然後傳送 Frame。DLCI
+                是此端介面辨認邏輯連線的標籤。
+              </p>
+            </article>
+            <aside class="relay-inspector" aria-live="polite">
+              <div class="relay-inspector-head">
+                <div>
+                  <span class="kicker">PVC INSPECTOR</span>
+                  <h3 id="relay-service">PVC 01</h3>
+                </div>
+                <span class="layer-badge">OSI Layer 2</span>
+              </div>
+              <p id="relay-circuit-note">本端介面用 DLCI 102 指向 Branch B。</p>
+              <dl>
+                <dt>本端介面</dt>
+                <dd id="relay-local-interface">HQ Serial0/0</dd>
+                <dt>本端 DLCI</dt>
+                <dd id="relay-local-dlci">102</dd>
+                <dt>遠端 DLCI</dt>
+                <dd id="relay-remote-dlci">305</dd>
+                <dt>目的網段</dt>
+                <dd id="relay-endpoint">10.20.0.0/24</dd>
+                <dt>CIR 示意</dt>
+                <dd id="relay-cir">128 kbps</dd>
+                <dt>LMI / PVC</dt>
+                <dd id="relay-lmi">ACTIVE</dd>
+              </dl>
+            </aside>
+          </div>
+          <div class="relay-frame-card">
+            <h3>Frame 檢視器：WAN 上的封裝欄位</h3>
+            <div
+              class="relay-frame-fields"
+              id="relay-frame-fields"
+              aria-label="Frame Relay frame 格式欄位"
+            ></div>
+            <p class="packet-note" id="relay-frame-note">
+              Frame Relay 將 Layer 2 Frame 封裝在虛擬電路上；IP
+              封包仍保留端到端來源與目的 IP。
+            </p>
+          </div>
+          <div class="relay-facts">
+            <article>
+              <h4>PVC 與 SVC</h4>
+              <p>
+                PVC 由服務設定預先建立，常見於傳統企業連線；SVC
+                則在需要時建立、結束後釋放，須視網路是否支援。
+              </p>
+            </article>
+            <article>
+              <h4>DLCI 是本地標籤</h4>
+              <p>
+                同一條 PVC 的兩端可使用不同 DLCI；Frame Relay
+                網路在中間依設定交換連線，不是全球唯一的 IP 位址。
+              </p>
+            </article>
+            <article>
+              <h4>LMI 與 CIR</h4>
+              <p>
+                LMI 在路由器（DTE）與服務商交換器（DCE）之間回報 PVC 狀態；CIR
+                是服務約定的平均承諾速率，不是每一刻都保證的封包速率。
+              </p>
+            </article>
+            <article>
+              <h4>壅塞通知與 DE</h4>
+              <p>
+                FECN 指向前進方向遇到壅塞；BECN 在反向 Frame 上通知來源方向；DE
+                標記可優先丟棄的 Frame。它們不是重傳或可靠交付機制。
+              </p>
+            </article>
+          </div>
+          <p class="relay-warning">
+            <strong>歷史脈絡：</strong>Frame Relay 是重要的傳統 WAN 技術與 CCNA
+            常見教材題材；現代企業 WAN 多已轉向 Ethernet VPN、MPLS 或
+            SD-WAN。拓樸與數值為教學示意，不代表任何業者的實際 SLA。
+          </p>
+        </div>
+      </section>
+
+      <section class="section section-white" id="csma">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">05 / 媒介存取</span>
+            <h2>共享媒介同時有人送：CSMA/CD 怎麼收拾碰撞？</h2>
+            <p>
+              Carrier Sense Multiple Access with Collision Detection
+              是早期半雙工乙太網路的重要媒介存取機制。按下兩個按鈕，比較兩站同時送出與先聽再送的結果。
+            </p>
+          </div>
+          <div class="csma-grid">
+            <div class="csma-surface">
+              <svg
+                id="csma-diagram"
+                class="csma-diagram"
+                viewBox="0 0 700 200"
+                role="img"
+                aria-label="兩台主機共享一條半雙工乙太網路媒介"
+              ></svg>
+              <div class="csma-controls">
+                <button
+                  class="button button-primary"
+                  id="csma-collide"
+                  type="button"
+                >
+                  模擬兩站同時送</button
+                ><button
+                  class="button button-secondary"
+                  id="csma-stagger"
+                  type="button"
+                >
+                  模擬先聽後送
+                </button>
+              </div>
+              <p class="lab-status" id="csma-status" aria-live="polite">
+                共享媒介目前閒置。兩端先偵測載波，再決定是否傳送。
+              </p>
+            </div>
+            <aside class="csma-side">
+              <h3>CSMA/CD 的四步</h3>
+              <p>
+                它不是現代每個乙太網路連線的日常流程，而是理解共享媒介與碰撞域的關鍵歷史模型。
+              </p>
+              <ol class="csma-steps" id="csma-steps">
+                <li>Carrier Sense：先聽媒介是否忙碌。</li>
+                <li>Multiple Access：多個節點共享同一媒介。</li>
+                <li>Collision Detection：傳送時仍監聽，偵測到碰撞就停止。</li>
+                <li>Binary Exponential Backoff：選隨機等待時槽，再重試。</li>
+              </ol>
+            </aside>
+          </div>
+          <div class="three-way">
+            <article>
+              <strong>Hub + 半雙工</strong>
+              <p>
+                各站共享碰撞域；兩站太接近同時送，訊框可能碰撞，CSMA/CD
+                負責偵測和重試。
+              </p>
+            </article>
+            <article>
+              <strong>Switch + 全雙工</strong>
+              <p>
+                交換器把每個埠分成獨立點對點鏈路，可同時收送；正常全雙工乙太網路沒有碰撞，也不使用
+                CSMA/CD。
+              </p>
+            </article>
+            <article>
+              <strong>Wi-Fi：CSMA/CA</strong>
+              <p>
+                無線媒介使用碰撞避免機制而非
+                CSMA/CD；終端很難一邊發射一邊可靠聽出自己是否撞上另一個訊號。
+              </p>
+            </article>
+          </div>
+          <div class="note-bar">
+            <strong>退避不是固定等待</strong
+            ><span
+              >偵測碰撞後會停止傳送並進入 binary exponential
+              backoff：每次重試從擴大的 slot-time
+              範圍隨機抽值；多次碰撞仍可能再撞，超過重試上限則丟棄該
+              Frame。這是傳統半雙工乙太網路的模型，不適用於現代全雙工連線。</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="vlan">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">06 / VLAN 與 Trunk</span>
+            <h2>同一台交換器，也能劃出不同區網</h2>
+            <p>
+              VLAN 將交換器上的連接埠分成不同的 Layer 2
+              廣播網域。它是邏輯分段，不是額外拉出一條實體線。
+            </p>
+          </div>
+          <div class="vlan-grid">
+            <div class="vlan-card">
+              <div class="vlan-card-head">
+                <strong>同一條交換器上聯，如何承載不同 VLAN？</strong>
+                <div
+                  class="mode-switch"
+                  role="group"
+                  aria-label="選擇交換器連線模式"
+                >
+                  <button type="button" data-mode="access" aria-pressed="true">
+                    Access 埠</button
+                  ><button type="button" data-mode="trunk" aria-pressed="false">
+                    Trunk 埠
+                  </button>
+                </div>
+              </div>
+              <svg
+                id="vlan-diagram"
+                viewBox="0 0 650 300"
+                role="img"
+                aria-label="VLAN 10 與 VLAN 20 連接到交換器及另一台交換器的示意圖"
+              ></svg>
+              <p class="vlan-copy" id="vlan-copy"></p>
+            </div>
+            <aside class="vlan-aside">
+              <div>
+                <h3>VLAN 做到分段；路由負責跨段</h3>
+                <p>
+                  VLAN 10 與 VLAN 20 即使插在同一台交換器，仍是不同的 L2
+                  廣播網域。要互相通信，必須透過具備 Layer 3 能力的設備執行
+                  Inter-VLAN Routing，例如路由器子介面（router-on-a-stick）或
+                  Layer 3 交換器。
+                </p>
+              </div>
+              <div class="mini-terminal">
+                <span>Switch</span> access vlan 10<br /><span>Trunk</span>
+                802.1Q tag: 10 / 20<br /><span>Router</span> route between VLANs
+              </div>
+              <pre
+                class="config-sample"
+                aria-label="Cisco IOS access 與 trunk 埠設定範例"
+              >
+vlan 999
  name UNUSED_NATIVE
 !
 interface Gi1/0/1
@@ -600,420 +723,771 @@ interface Gi1/0/24
  switchport mode trunk
  switchport nonegotiate
  switchport trunk allowed vlan 10,20,30
- switchport trunk native vlan 999</pre><p class="fine">Native VLAN 與 allowed VLAN 範例依網路政策設定；不同 Catalyst 型號／IOS 版本的指令略有差異。</p></aside>
-        </div>
-        <div class="trunk-inspector">
-          <div class="trunk-steps" role="group" aria-label="逐步查看 VLAN Trunk 轉送"><button type="button" data-trunk-step="0" aria-pressed="true"><b>1</b><span><strong>Access 入口</strong><small>終端送出未標記 Ethernet Frame；Switch 依入口埠歸到 VLAN 30。</small></span></button><button type="button" data-trunk-step="1" aria-pressed="false"><b>2</b><span><strong>Trunk 上聯</strong><small>交換器間加入 IEEE 802.1Q 標籤，保留 VLAN 身分。</small></span></button><button type="button" data-trunk-step="2" aria-pressed="false"><b>3</b><span><strong>Access 出口</strong><small>對端依 VID 分到正確 VLAN；送給一般終端時移除標籤。</small></span></button></div>
-          <div class="frame-inspector"><h4>Frame 檢視器：一跳之間，標籤何時出現？</h4><div class="frame-track" id="trunk-frame" aria-label="Ethernet frame 欄位示意"></div><p class="tag-callout" id="trunk-frame-note" aria-live="polite">Access 入口通常收到未標記資料 Frame，交換器以埠的 VLAN 設定分類。</p><p class="tag-callout"><strong>802.1Q 標籤佔 4 bytes：</strong>TPID 0x8100 + TCI。TCI 包含 PCP（3 bits）、DEI（1 bit）、VID（12 bits）；Trunk 的 Native VLAN 例外情況可能以未標記流量承載，兩端設定需一致。</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-white" id="l2-health">
-      <div class="shell">
-        <div class="section-head"><span class="kicker">06 / 二層風險與防護</span><h2>錯誤標籤能越界；迴圈也能淹沒整個 VLAN</h2><p>兩個常見的 Layer 2 教材案例：Trunk/native VLAN 設定不當可能造成 VLAN hopping；交換迴圈會讓泛洪訊框反覆循環，形成 Broadcast Storm。</p></div>
-        <div class="security-grid">
-          <div class="topic-switch" role="tablist" aria-label="選擇 Layer 2 風險案例"><button type="button" data-security="hopping" aria-pressed="true">VLAN Hopping</button><button type="button" data-security="storm" aria-pressed="false">Broadcast Storm</button></div>
-          <div class="security-panel">
-            <div class="security-panel-head"><h3 id="security-title">VLAN Hopping：標籤跨越原本的分段邊界</h3><p id="security-summary">理解雙重 802.1Q 標籤與 Native VLAN 條件，不把存取埠意外變成 Trunk。</p></div>
-            <svg id="security-diagram" class="security-diagram" viewBox="0 0 760 225" role="img" aria-label="VLAN hopping 或 broadcast storm 案例示意圖"></svg>
-            <div class="security-copy" id="security-copy"></div>
-            <div class="defense-toggle"><span id="security-toggle-label">切換到加固後的設定</span><button type="button" id="security-toggle">啟用防護示意</button></div>
+ switchport trunk native vlan 999</pre>
+              <p class="fine">
+                Native VLAN 與 allowed VLAN 範例依網路政策設定；不同 Catalyst
+                型號／IOS 版本的指令略有差異。
+              </p>
+            </aside>
+          </div>
+          <div class="trunk-inspector">
+            <div
+              class="trunk-steps"
+              role="group"
+              aria-label="逐步查看 VLAN Trunk 轉送"
+            >
+              <button type="button" data-trunk-step="0" aria-pressed="true">
+                <b>1</b
+                ><span
+                  ><strong>Access 入口</strong
+                  ><small
+                    >終端送出未標記 Ethernet Frame；Switch 依入口埠歸到 VLAN
+                    30。</small
+                  ></span
+                ></button
+              ><button type="button" data-trunk-step="1" aria-pressed="false">
+                <b>2</b
+                ><span
+                  ><strong>Trunk 上聯</strong
+                  ><small
+                    >交換器間加入 IEEE 802.1Q 標籤，保留 VLAN 身分。</small
+                  ></span
+                ></button
+              ><button type="button" data-trunk-step="2" aria-pressed="false">
+                <b>3</b
+                ><span
+                  ><strong>Access 出口</strong
+                  ><small
+                    >對端依 VID 分到正確 VLAN；送給一般終端時移除標籤。</small
+                  ></span
+                >
+              </button>
+            </div>
+            <div class="frame-inspector">
+              <h4>Frame 檢視器：一跳之間，標籤何時出現？</h4>
+              <div
+                class="frame-track"
+                id="trunk-frame"
+                aria-label="Ethernet frame 欄位示意"
+              ></div>
+              <p class="tag-callout" id="trunk-frame-note" aria-live="polite">
+                Access 入口通常收到未標記資料 Frame，交換器以埠的 VLAN
+                設定分類。
+              </p>
+              <p class="tag-callout">
+                <strong>802.1Q 標籤佔 4 bytes：</strong>TPID 0x8100 + TCI。TCI
+                包含 PCP（3 bits）、DEI（1 bit）、VID（12 bits）；Trunk 的
+                Native VLAN 例外情況可能以未標記流量承載，兩端設定需一致。
+              </p>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section section-white" id="routing">
-      <div class="shell">
-        <div class="section-head"><span class="kicker">07 / Routing 路由</span><h2>目的 IP 不在本地網段？交給下一跳</h2><p>主機先用自己的 IP 與遮罩判斷目的地是否同網段；若非本地，就把 Frame 交給預設閘道器。路由器再查表，替 Packet 選出口。</p></div>
-        <div class="route-grid">
-          <div class="route-card">
-            <div class="route-heading"><strong>路由器查表：哪個路由符合目的地？</strong><label class="route-select-label" for="route-destination">目的 IP <select id="route-destination"><option value="192.168.20.14">192.168.20.14</option><option value="10.4.0.8">10.4.0.8</option></select></label></div>
-            <svg id="route-diagram" viewBox="0 0 660 230" role="img" aria-label="用戶端經預設閘道器傳送到目的網路"></svg>
-            <table class="route-table"><thead><tr><th>目的網路</th><th>下一跳 / 出口</th><th>判斷</th></tr></thead><tbody id="route-rows"></tbody></table>
+      <section class="section section-white" id="l2-health">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">07 / 二層風險與防護</span>
+            <h2>錯誤標籤能越界；迴圈也能淹沒整個 VLAN</h2>
+            <p>
+              兩個常見的 Layer 2 教材案例：Trunk/native VLAN 設定不當可能造成
+              VLAN hopping；交換迴圈會讓泛洪訊框反覆循環，形成 Broadcast Storm。
+            </p>
           </div>
-          <aside class="route-aside"><h3>跨一跳，哪些欄位在變？</h3><p>Router 收到 Frame 後，去除該鏈路的 L2 封裝、比對目的 IP 與路由表，再為下一段鏈路建立新的 L2 Frame。</p><div class="encap" aria-label="Frame 包含 IP packet，路由時更換二層封裝"><span>新 Frame</span><i></i><span>IP Packet</span><i></i><span>Payload</span></div><p class="fine">主機若判斷目的 IP 不在本地網段，會用 ARP 找到預設閘道器的 MAC，再把 Frame 送給它；Router 每一跳都重建 MAC 封裝。一般情境下端到端目的 IP 維持不變；若有 NAT 等功能，IP 欄位也可能被改寫。</p></aside>
+          <div class="security-grid">
+            <div
+              class="topic-switch"
+              role="tablist"
+              aria-label="選擇 Layer 2 風險案例"
+            >
+              <button type="button" data-security="hopping" aria-pressed="true">
+                VLAN Hopping</button
+              ><button type="button" data-security="storm" aria-pressed="false">
+                Broadcast Storm
+              </button>
+            </div>
+            <div class="security-panel">
+              <div class="security-panel-head">
+                <h3 id="security-title">
+                  VLAN Hopping：標籤跨越原本的分段邊界
+                </h3>
+                <p id="security-summary">
+                  理解雙重 802.1Q 標籤與 Native VLAN 條件，不把存取埠意外變成
+                  Trunk。
+                </p>
+              </div>
+              <svg
+                id="security-diagram"
+                class="security-diagram"
+                viewBox="0 0 760 225"
+                role="img"
+                aria-label="VLAN hopping 或 broadcast storm 案例示意圖"
+              ></svg>
+              <div class="security-copy" id="security-copy"></div>
+              <div class="defense-toggle">
+                <span id="security-toggle-label">切換到加固後的設定</span
+                ><button type="button" id="security-toggle">
+                  啟用防護示意
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section" id="mqtt">
-      <div class="shell">
-        <div class="section-head"><span class="kicker">08 / 協定封裝・真實案例</span><h2>一筆 MQTT 溫度訊息，怎麼從感測器走到訂閱者？</h2><p>不只看協定名稱：逐跳追蹤 IoT 感測器的 MQTT PUBLISH、802.1Q VLAN 標籤、IP 路由與 Broker 的 Publish/Subscribe 分送。</p></div>
-        <div class="mqtt-layout">
-          <div class="mqtt-card">
-            <div class="lab-card-head"><div><h3>Packet walk：VLAN 30 → Broker</h3><p>示例使用 MQTT over TLS/TCP（目的埠 8883）；IP 位址使用文件示範網段。</p></div><span class="tag teal">QoS：逐連線協商</span></div>
-            <div class="qos-switch" role="group" aria-label="選擇 MQTT QoS"><button type="button" data-qos="0" aria-pressed="false">QoS 0</button><button type="button" data-qos="1" aria-pressed="true">QoS 1</button><button type="button" data-qos="2" aria-pressed="false">QoS 2</button></div>
-            <svg id="mqtt-diagram" class="mqtt-diagram" viewBox="0 0 760 210" role="img" aria-label="IoT 感測器經交換器、Trunk、Router、Internet 到 MQTT Broker 和訂閱儀表板"></svg>
-            <div class="mqtt-stepper"><button class="button button-secondary" id="mqtt-prev" type="button">上一步</button><span class="lab-status" id="mqtt-step-label" aria-live="polite">步驟 1 / 6</span><button class="button button-primary" id="mqtt-next" type="button">下一步</button><button class="button button-secondary" id="mqtt-auto" type="button">自動播放</button></div>
-            <p class="mqtt-status" id="mqtt-status" aria-live="polite"></p>
-            <div class="qos-trace" id="qos-trace" aria-label="MQTT QoS 訊息交換流程"></div>
+      <section class="section section-white" id="routing">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">08 / Routing 路由</span>
+            <h2>目的 IP 不在本地網段？交給下一跳</h2>
+            <p>
+              主機先用自己的 IP 與遮罩判斷目的地是否同網段；若非本地，就把 Frame
+              交給預設閘道器。路由器再查表，替 Packet 選出口。
+            </p>
           </div>
-          <aside class="stack-card">
-            <h3>封裝檢視器</h3><p>點選一層看封包在這層有哪些欄位。Router 會換掉每一跳的 L2 封裝，但不會因此改變 MQTT Topic。</p>
-            <div class="stack-list" role="group" aria-label="選擇協定堆疊層"><button class="stack-layer" data-layer="mqtt" aria-pressed="true"><strong>應用層</strong><span>MQTT PUBLISH</span></button><button class="stack-layer" data-layer="tls" aria-pressed="false"><strong>安全層</strong><span>TLS records</span></button><button class="stack-layer" data-layer="tcp" aria-pressed="false"><strong>傳輸層</strong><span>TCP segment</span></button><button class="stack-layer" data-layer="ip" aria-pressed="false"><strong>網路層</strong><span>IP packet</span></button><button class="stack-layer" data-layer="l2" aria-pressed="false"><strong>資料連結層</strong><span>Ethernet / 802.1Q</span></button><button class="stack-layer" data-layer="phy" aria-pressed="false"><strong>實體層</strong><span>Bits / 訊號</span></button></div>
-            <pre class="stack-detail" id="stack-detail" aria-live="polite"></pre>
-            <p class="method-note">在此 TLS 範例中，Switch / Router 轉送加密後的應用資料，途中看不到 MQTT Topic 或 payload。MQTT QoS 是 Client↔Broker 的應用層交付語義，不是 TCP 重傳，也不等於整個系統的資料庫只寫一次。</p>
+          <div class="route-grid">
+            <div class="route-card">
+              <div class="route-heading">
+                <strong>路由器查表：哪個路由符合目的地？</strong
+                ><label class="route-select-label" for="route-destination"
+                  >目的 IP
+                  <select id="route-destination">
+                    <option value="192.168.20.14">192.168.20.14</option>
+                    <option value="10.4.0.8">10.4.0.8</option>
+                  </select></label
+                >
+              </div>
+              <svg
+                id="route-diagram"
+                viewBox="0 0 660 230"
+                role="img"
+                aria-label="用戶端經預設閘道器傳送到目的網路"
+              ></svg>
+              <table class="route-table">
+                <thead>
+                  <tr>
+                    <th>目的網路</th>
+                    <th>下一跳 / 出口</th>
+                    <th>判斷</th>
+                  </tr>
+                </thead>
+                <tbody id="route-rows"></tbody>
+              </table>
+            </div>
+            <aside class="route-aside">
+              <h3>跨一跳，哪些欄位在變？</h3>
+              <p>
+                Router 收到 Frame 後，去除該鏈路的 L2 封裝、比對目的 IP
+                與路由表，再為下一段鏈路建立新的 L2 Frame。
+              </p>
+              <div
+                class="encap"
+                aria-label="Frame 包含 IP packet，路由時更換二層封裝"
+              >
+                <span>新 Frame</span><i></i><span>IP Packet</span><i></i
+                ><span>Payload</span>
+              </div>
+              <p class="fine">
+                主機若判斷目的 IP 不在本地網段，會用 ARP 找到預設閘道器的
+                MAC，再把 Frame 送給它；Router 每一跳都重建 MAC
+                封裝。一般情境下端到端目的 IP 維持不變；若有 NAT 等功能，IP
+                欄位也可能被改寫。
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="mqtt">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">09 / 協定封裝・真實案例</span>
+            <h2>一筆 MQTT 溫度訊息，怎麼從感測器走到訂閱者？</h2>
+            <p>
+              不只看協定名稱：逐跳追蹤 IoT 感測器的 MQTT PUBLISH、802.1Q VLAN
+              標籤、IP 路由與 Broker 的 Publish/Subscribe 分送。
+            </p>
+          </div>
+          <div class="mqtt-layout">
+            <div class="mqtt-card">
+              <div class="lab-card-head">
+                <div>
+                  <h3>Packet walk：VLAN 30 → Broker</h3>
+                  <p>
+                    示例使用 MQTT over TLS/TCP（目的埠 8883）；IP
+                    位址使用文件示範網段。
+                  </p>
+                </div>
+                <span class="tag teal">QoS：逐連線協商</span>
+              </div>
+              <div class="qos-switch" role="group" aria-label="選擇 MQTT QoS">
+                <button type="button" data-qos="0" aria-pressed="false">
+                  QoS 0</button
+                ><button type="button" data-qos="1" aria-pressed="true">
+                  QoS 1</button
+                ><button type="button" data-qos="2" aria-pressed="false">
+                  QoS 2
+                </button>
+              </div>
+              <svg
+                id="mqtt-diagram"
+                class="mqtt-diagram"
+                viewBox="0 0 760 210"
+                role="img"
+                aria-label="IoT 感測器經交換器、Trunk、Router、Internet 到 MQTT Broker 和訂閱儀表板"
+              ></svg>
+              <div class="mqtt-stepper">
+                <button
+                  class="button button-secondary"
+                  id="mqtt-prev"
+                  type="button"
+                >
+                  上一步</button
+                ><span
+                  class="lab-status"
+                  id="mqtt-step-label"
+                  aria-live="polite"
+                  >步驟 1 / 6</span
+                ><button
+                  class="button button-primary"
+                  id="mqtt-next"
+                  type="button"
+                >
+                  下一步</button
+                ><button
+                  class="button button-secondary"
+                  id="mqtt-auto"
+                  type="button"
+                >
+                  自動播放
+                </button>
+              </div>
+              <p class="mqtt-status" id="mqtt-status" aria-live="polite"></p>
+              <div
+                class="qos-trace"
+                id="qos-trace"
+                aria-label="MQTT QoS 訊息交換流程"
+              ></div>
+              <section
+                class="packet-monitor"
+                aria-labelledby="packet-flow-title"
+              >
+                <div class="monitor-head">
+                  <div>
+                    <span class="kicker">模擬封包擷取・MULTI-POINT TRACE</span>
+                    <h4 id="packet-flow-title">封包流程 / Packet Flow</h4>
+                  </div>
+                  <span class="capture-status"
+                    ><span aria-hidden="true"></span>教學示意</span
+                  >
+                </div>
+                <div
+                  class="packet-table-wrap"
+                  tabindex="0"
+                  aria-label="封包流程表；小螢幕可在表格區域水平捲動"
+                >
+                  <table class="packet-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Time</th>
+                        <th scope="col">Source</th>
+                        <th scope="col">Destination</th>
+                        <th scope="col">Protocol</th>
+                        <th scope="col">Info</th>
+                        <th scope="col">Length</th>
+                      </tr>
+                    </thead>
+                    <tbody id="mqtt-packet-rows"></tbody>
+                  </table>
+                </div>
+                <p class="packet-note">
+                  合成教學 trace，整理終端、交換器上聯與 Broker
+                  端的觀測事件，並非單一網卡的原始擷取。TLS
+                  加密後，封包分析器通常只能看到 TLS Application Data；MQTT
+                  Topic、PUBLISH 與 QoS 確認需由端點日誌或解密後的觀測確認。VLAN
+                  30 標籤只會出現在對應的 Trunk Frame。
+                </p>
+              </section>
+            </div>
+            <aside class="stack-card">
+              <h3>封裝檢視器</h3>
+              <p>
+                點選一層看封包在這層有哪些欄位。Router 會換掉每一跳的 L2
+                封裝，但不會因此改變 MQTT Topic。
+              </p>
+              <div class="stack-list" role="group" aria-label="選擇協定堆疊層">
+                <button
+                  class="stack-layer"
+                  data-layer="mqtt"
+                  aria-pressed="true"
+                >
+                  <strong>應用層</strong><span>MQTT PUBLISH</span></button
+                ><button
+                  class="stack-layer"
+                  data-layer="tls"
+                  aria-pressed="false"
+                >
+                  <strong>安全層</strong><span>TLS records</span></button
+                ><button
+                  class="stack-layer"
+                  data-layer="tcp"
+                  aria-pressed="false"
+                >
+                  <strong>傳輸層</strong><span>TCP segment</span></button
+                ><button
+                  class="stack-layer"
+                  data-layer="ip"
+                  aria-pressed="false"
+                >
+                  <strong>網路層</strong><span>IP packet</span></button
+                ><button
+                  class="stack-layer"
+                  data-layer="l2"
+                  aria-pressed="false"
+                >
+                  <strong>資料連結層</strong
+                  ><span>Ethernet / 802.1Q</span></button
+                ><button
+                  class="stack-layer"
+                  data-layer="phy"
+                  aria-pressed="false"
+                >
+                  <strong>實體層</strong><span>Bits / 訊號</span>
+                </button>
+              </div>
+              <pre
+                class="stack-detail"
+                id="stack-detail"
+                aria-live="polite"
+              ></pre>
+              <p class="method-note">
+                在此 TLS 範例中，Switch / Router
+                轉送加密後的應用資料，途中看不到 MQTT Topic 或 payload。MQTT QoS
+                是 Client↔Broker 的應用層交付語義，不是 TCP
+                重傳，也不等於整個系統的資料庫只寫一次。
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-white" id="performance">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">10 / 網路效能實驗室</span>
+            <h2>Bandwidth 不是 Throughput；Delay 和 Loss 會改變體感</h2>
+            <p>
+              調整一條瓶頸鏈路與發送負載，觀察容量上限、RTT、BDP
+              與封包遺失如何影響第一輪可用資料。這是概念模型，不是實際 TCP
+              benchmark。
+            </p>
+          </div>
+          <div class="performance-layout">
+            <div class="controls-card">
+              <h3>設定測試路徑</h3>
+              <div class="range-row">
+                <label class="range-label" for="perf-capacity"
+                  >Bottleneck bandwidth
+                  <output id="perf-capacity-out">100 Mbps</output></label
+                ><input
+                  id="perf-capacity"
+                  type="range"
+                  min="10"
+                  max="1000"
+                  step="10"
+                  value="100"
+                />
+              </div>
+              <div class="range-row">
+                <label class="range-label" for="perf-load"
+                  >Offered load
+                  <output id="perf-load-out">80 Mbps</output></label
+                ><input
+                  id="perf-load"
+                  type="range"
+                  min="10"
+                  max="1200"
+                  step="10"
+                  value="80"
+                />
+              </div>
+              <div class="range-row">
+                <label class="range-label" for="perf-rtt"
+                  >往返延遲 RTT <output id="perf-rtt-out">80 ms</output></label
+                ><input
+                  id="perf-rtt"
+                  type="range"
+                  min="5"
+                  max="300"
+                  step="5"
+                  value="80"
+                />
+              </div>
+              <div class="range-row">
+                <label class="range-label" for="perf-loss"
+                  >封包遺失率 <output id="perf-loss-out">2%</output></label
+                ><input
+                  id="perf-loss"
+                  type="range"
+                  min="0"
+                  max="10"
+                  step="1"
+                  value="2"
+                />
+              </div>
+              <div
+                class="transport-switch"
+                role="group"
+                aria-label="選擇傳輸行為"
+              >
+                <button type="button" data-transport="udp" aria-pressed="true">
+                  UDP 即時資料</button
+                ><button
+                  type="button"
+                  data-transport="tcp"
+                  aria-pressed="false"
+                >
+                  TCP 檔案傳輸
+                </button>
+              </div>
+              <button
+                class="button button-primary"
+                id="perf-send"
+                type="button"
+                style="margin-top: 13px"
+              >
+                送出 100 個測試封包
+              </button>
+              <p class="sample-note" id="perf-note" aria-live="polite">
+                UDP-like first-pass
+                估算：未收到的資料不重傳；真實流量還有協定標頭與排隊差異。
+              </p>
+            </div>
+            <div class="metrics-card">
+              <h3>觀察到的指標</h3>
+              <div class="metric-grid">
+                <div class="metric">
+                  <small>鏈路容量 Bandwidth</small
+                  ><strong id="metric-capacity">100 Mbps</strong
+                  ><span>單位時間可承載的理論位元上限</span>
+                </div>
+                <div class="metric">
+                  <small>Throughput 上限</small
+                  ><strong id="metric-ceiling">80 Mbps</strong
+                  ><span>min(發送負載, 瓶頸容量)，先不計遺失與標頭</span>
+                </div>
+                <div class="metric">
+                  <small>Round-Trip Time</small
+                  ><strong id="metric-rtt">80 ms</strong
+                  ><span>往返時間；包含路徑與端點處理等因素</span>
+                </div>
+                <div class="metric">
+                  <small>BDP・在途資料量</small
+                  ><strong id="metric-bdp">1.00 MB</strong
+                  ><span>Bandwidth × RTT，維持管線忙碌所需資料量</span>
+                </div>
+              </div>
+              <div class="rate-compare">
+                <div class="rate-line">
+                  <span>Bandwidth</span>
+                  <div class="rate-track">
+                    <div class="rate-fill" id="capacity-bar"></div>
+                  </div>
+                  <output id="capacity-value">100</output>
+                </div>
+                <div class="rate-line">
+                  <span>First-pass goodput</span>
+                  <div class="rate-track">
+                    <div class="rate-fill goodput" id="goodput-bar"></div>
+                  </div>
+                  <output id="goodput-value">78.4</output>
+                </div>
+              </div>
+              <p class="sample-note" id="perf-explanation">
+                Throughput 是接收端在時間區間內收到的資料率；Goodput
+                是其中對應用程式有用的資料率。簡化估算會扣除第一輪掉包，但實際
+                TCP 會重傳並調整 congestion window。
+              </p>
+              <div
+                class="packet-sample"
+                id="perf-packets"
+                aria-label="100 個測試封包到達與遺失示意"
+              ></div>
+              <div class="path-examples">
+                <div class="path-example">
+                  <strong>AP / Wi-Fi</strong
+                  ><span>共享 airtime、干擾與重傳影響有效吞吐。</span>
+                </div>
+                <div class="path-example">
+                  <strong>Switch / Router</strong
+                  ><span>出口壅塞會排隊；佇列滿時可能 drop。</span>
+                </div>
+                <div class="path-example">
+                  <strong>Modem / WAN</strong
+                  ><span>接入線速是上限；RTT 和丟包也影響應用體感。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="note-bar">
+            <strong>如何量測</strong
+            ><span
+              >ping 常用來觀察 RTT 與回應遺失；iperf3
+              類工具量測指定路徑的吞吐；交換器介面錯誤、佇列與 discard
+              計數則協助定位設備端問題。Bandwidth、Throughput、Goodput
+              是相關但不同的量。</span
+            >
+          </div>
+          <div class="evidence-lab">
+            <div class="evidence-head">
+              <div>
+                <span class="kicker">現場觀測</span>
+                <h3>設備端真的看得到哪些線索？</h3>
+                <p>
+                  選擇一種設備，查看仿真的 counters / telemetry
+                  範例。數值只為教學示意，門檻依設備、媒介與廠商而異。
+                </p>
+              </div>
+            </div>
+            <div class="evidence-layout">
+              <div
+                class="evidence-tabs"
+                role="group"
+                aria-label="選擇設備觀測案例"
+              >
+                <button
+                  type="button"
+                  data-evidence="switch"
+                  aria-pressed="true"
+                >
+                  Switch / Router</button
+                ><button type="button" data-evidence="ap" aria-pressed="false">
+                  Access Point</button
+                ><button
+                  type="button"
+                  data-evidence="modem"
+                  aria-pressed="false"
+                >
+                  Modem / WAN</button
+                ><button
+                  type="button"
+                  data-evidence="frameRelay"
+                  aria-pressed="false"
+                >
+                  Frame Relay
+                </button>
+              </div>
+              <div>
+                <pre
+                  class="evidence-console"
+                  id="evidence-console"
+                  aria-live="polite"
+                ></pre>
+                <p
+                  class="evidence-interpretation"
+                  id="evidence-interpretation"
+                ></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="quiz">
+        <div class="shell quiz-wrap">
+          <aside class="quiz-intro">
+            <span class="kicker">11 / 快速確認</span>
+            <h2>換你做一次判斷</h2>
+            <p>
+              用設備、媒介存取、VLAN、交換方式與效能概念做情境練習，看看你能否從觀測線索推回網路行為。
+            </p>
           </aside>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-white" id="performance">
-      <div class="shell">
-        <div class="section-head"><span class="kicker">09 / 網路效能實驗室</span><h2>Bandwidth 不是 Throughput；Delay 和 Loss 會改變體感</h2><p>調整一條瓶頸鏈路與發送負載，觀察容量上限、RTT、BDP 與封包遺失如何影響第一輪可用資料。這是概念模型，不是實際 TCP benchmark。</p></div>
-        <div class="performance-layout">
-          <div class="controls-card"><h3>設定測試路徑</h3>
-            <div class="range-row"><label class="range-label" for="perf-capacity">Bottleneck bandwidth <output id="perf-capacity-out">100 Mbps</output></label><input id="perf-capacity" type="range" min="10" max="1000" step="10" value="100"></div>
-            <div class="range-row"><label class="range-label" for="perf-load">Offered load <output id="perf-load-out">80 Mbps</output></label><input id="perf-load" type="range" min="10" max="1200" step="10" value="80"></div>
-            <div class="range-row"><label class="range-label" for="perf-rtt">往返延遲 RTT <output id="perf-rtt-out">80 ms</output></label><input id="perf-rtt" type="range" min="5" max="300" step="5" value="80"></div>
-            <div class="range-row"><label class="range-label" for="perf-loss">封包遺失率 <output id="perf-loss-out">2%</output></label><input id="perf-loss" type="range" min="0" max="10" step="1" value="2"></div>
-            <div class="transport-switch" role="group" aria-label="選擇傳輸行為"><button type="button" data-transport="udp" aria-pressed="true">UDP 即時資料</button><button type="button" data-transport="tcp" aria-pressed="false">TCP 檔案傳輸</button></div>
-            <button class="button button-primary" id="perf-send" type="button" style="margin-top:13px">送出 100 個測試封包</button>
-            <p class="sample-note" id="perf-note" aria-live="polite">UDP-like first-pass 估算：未收到的資料不重傳；真實流量還有協定標頭與排隊差異。</p>
-          </div>
-          <div class="metrics-card"><h3>觀察到的指標</h3>
-            <div class="metric-grid"><div class="metric"><small>鏈路容量 Bandwidth</small><strong id="metric-capacity">100 Mbps</strong><span>單位時間可承載的理論位元上限</span></div><div class="metric"><small>Throughput 上限</small><strong id="metric-ceiling">80 Mbps</strong><span>min(發送負載, 瓶頸容量)，先不計遺失與標頭</span></div><div class="metric"><small>Round-Trip Time</small><strong id="metric-rtt">80 ms</strong><span>往返時間；包含路徑與端點處理等因素</span></div><div class="metric"><small>BDP・在途資料量</small><strong id="metric-bdp">1.00 MB</strong><span>Bandwidth × RTT，維持管線忙碌所需資料量</span></div></div>
-            <div class="rate-compare"><div class="rate-line"><span>Bandwidth</span><div class="rate-track"><div class="rate-fill" id="capacity-bar"></div></div><output id="capacity-value">100</output></div><div class="rate-line"><span>First-pass goodput</span><div class="rate-track"><div class="rate-fill goodput" id="goodput-bar"></div></div><output id="goodput-value">78.4</output></div></div>
-            <p class="sample-note" id="perf-explanation">Throughput 是接收端在時間區間內收到的資料率；Goodput 是其中對應用程式有用的資料率。簡化估算會扣除第一輪掉包，但實際 TCP 會重傳並調整 congestion window。</p>
-            <div class="packet-sample" id="perf-packets" aria-label="100 個測試封包到達與遺失示意"></div>
-            <div class="path-examples"><div class="path-example"><strong>AP / Wi-Fi</strong><span>共享 airtime、干擾與重傳影響有效吞吐。</span></div><div class="path-example"><strong>Switch / Router</strong><span>出口壅塞會排隊；佇列滿時可能 drop。</span></div><div class="path-example"><strong>Modem / WAN</strong><span>接入線速是上限；RTT 和丟包也影響應用體感。</span></div></div>
+          <div class="quiz-card">
+            <div class="quiz-progress">
+              <span id="quiz-count">第 1 / 7 題</span
+              ><span id="quiz-score">得分 0</span>
+            </div>
+            <span class="quiz-step" id="quiz-step">情境題・選一個答案</span>
+            <h3 id="quiz-question"></h3>
+            <div class="quiz-options" id="quiz-options"></div>
+            <p class="quiz-feedback" id="quiz-feedback" aria-live="polite">
+              選一個答案後會顯示解析。
+            </p>
+            <button
+              class="button button-primary"
+              id="quiz-next"
+              type="button"
+              hidden
+            >
+              下一題
+            </button>
           </div>
         </div>
-        <div class="note-bar"><strong>如何量測</strong><span>ping 常用來觀察 RTT 與回應遺失；iperf3 類工具量測指定路徑的吞吐；交換器介面錯誤、佇列與 discard 計數則協助定位設備端問題。Bandwidth、Throughput、Goodput 是相關但不同的量。</span></div>
-        <div class="evidence-lab">
-          <div class="evidence-head"><div><span class="kicker">現場觀測</span><h3>設備端真的看得到哪些線索？</h3><p>選擇一種設備，查看仿真的 counters / telemetry 範例。數值只為教學示意，門檻依設備、媒介與廠商而異。</p></div></div>
-          <div class="evidence-layout">
-            <div class="evidence-tabs" role="group" aria-label="選擇設備觀測案例"><button type="button" data-evidence="switch" aria-pressed="true">Switch / Router</button><button type="button" data-evidence="ap" aria-pressed="false">Access Point</button><button type="button" data-evidence="modem" aria-pressed="false">Modem / WAN</button></div>
-            <div><pre class="evidence-console" id="evidence-console" aria-live="polite"></pre><p class="evidence-interpretation" id="evidence-interpretation"></p></div>
+      </section>
+
+      <section class="sources">
+        <div class="shell">
+          <h2>參考教材與延伸閱讀</h2>
+          <p class="sources-intro">
+            內容以計算機網路入門教材、IETF / OASIS 規格與 Cisco
+            CCNA「Introduction to
+            Networks」核心主題整理；互動展示沿用逐步封包路徑與欄位檢視的學習方式。
+          </p>
+          <div class="source-grid">
+            <a
+              class="source-link"
+              href="https://www.netacad.com/courses/ccna-introduction-networks"
+              target="_blank"
+              rel="noreferrer"
+              ><strong
+                >Cisco Networking Academy・CCNA: Introduction to
+                Networks</strong
+              ><span>網路架構、交換器、路由器、IP 與乙太網路基礎課程</span></a
+            >
+            <a
+              class="source-link"
+              href="https://learningnetwork.cisco.com/s/ccna-exam-topics"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>Cisco CCNA Exam Topics</strong
+              ><span>官方考試範圍：VLAN、交換器、路由判斷與網路拓樸</span></a
+            >
+            <a
+              class="source-link"
+              href="https://www.cisco.com/site/us/en/learn/topics/networking/what-is-an-ethernet-switch.html"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>Cisco・What is an Ethernet Switch?</strong
+              ><span>Hub 與交換器的 Layer 1 / MAC 轉送差異</span></a
+            >
+            <a
+              class="source-link"
+              href="https://www.cisco.com/site/us/en/learn/topics/small-business/how-does-a-router-work.html"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>Cisco・How Does a Router Work?</strong
+              ><span>目的 IP、路由表、下一跳與路由器功能</span></a
+            >
+            <a
+              class="source-link"
+              href="https://www.cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/14976-50.html"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>Cisco・Inter-VLAN Routing with an External Router</strong
+              ><span>802.1Q Trunk 與 VLAN 間路由示例</span></a
+            >
+            <a
+              class="source-link"
+              href="https://sathee.iitk.ac.in/sathee-cuet/student-corner/ncert-books/class-12/computer-science/chapter-10-computer-networks/"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>NCERT Computer Science・Computer Networks</strong
+              ><span>Bus、Ring、Star、Mesh 與網路拓樸教材</span></a
+            >
+            <a
+              class="source-link"
+              href="https://www.cisco.com/en/US/docs/internetworking/troubleshooting/guide/tr1904.html"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>Cisco・Troubleshooting Ethernet</strong
+              ><span>CSMA/CD、碰撞退避與全雙工乙太網路</span></a
+            >
+            <a
+              class="source-link"
+              href="https://www.cisco.com/c/en/us/td/docs/switches/datacenter/nexus3000/sw/layer2/503_U3_1/b_Cisco_n3k_Layer_2_Switching_Config_503_U31_chapter_0111.html"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>Cisco・Access / Trunk Interfaces</strong
+              ><span>802.1Q VLAN 標籤、Trunk、Access 與 Native VLAN</span></a
+            >
+            <a
+              class="source-link"
+              href="https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/10543-chapter20.html"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>Cisco・Broadcast Storm 與 STP</strong
+              ><span>交換迴圈、泛洪訊框與生成樹避免迴圈</span></a
+            >
+            <a
+              class="source-link"
+              href="https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>OASIS・MQTT Version 5.0</strong
+              ><span>CONNECT、PUBLISH、QoS 0/1/2 與控制封包流程</span></a
+            >
+            <a
+              class="source-link"
+              href="https://www.cisco.com/en/US/docs/internetworking/troubleshooting/guide/tr1918.html"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>Cisco・Troubleshooting Frame Relay Connections</strong
+              ><span>DLCI 本地意義、FECN／BECN、DE 與 LMI 狀態</span></a
+            >
+            <a
+              class="source-link"
+              href="https://www.rfc-editor.org/rfc/rfc6349.html"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>IETF RFC 6349・TCP Throughput Testing</strong
+              ><span
+                >Throughput、RTT、瓶頸頻寬與 Bandwidth-Delay Product</span
+              ></a
+            >
+            <a
+              class="source-link"
+              href="https://www.rfc-editor.org/rfc/rfc9065.html"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>IETF RFC 9065・Network Operations Vocabulary</strong
+              ><span>Throughput、Goodput、Loss 與延遲的網路量測用語</span></a
+            >
+            <a
+              class="source-link"
+              href="https://netlab.ulusofona.pt/rc/book/1-introduction/1_04/index.htm"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>Kurose & Ross・The Network Core</strong
+              ><span>電路交換、訊息交換、封包交換與逐跳傳遞</span></a
+            >
+            <a
+              class="source-link"
+              href="https://protocol-explorer-alpha.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>互動形式參考・Protocol Explorer</strong
+              ><span>逐步追蹤封包的路徑與協定欄位</span></a
+            >
+            <a
+              class="source-link"
+              href="https://protocolexplorer.org/zh-Hant"
+              target="_blank"
+              rel="noreferrer"
+              ><strong>繁體中文互動參考・Protocol Explorer</strong
+              ><span>網路拓樸、時序圖與封包檢視器</span></a
+            >
           </div>
+          <p class="method-note">
+            學習提示：OSI
+            層數是理解功能的簡化模型；家用「數據機／路由器」常整合數據機、路由、防火牆、交換器與無線基地台。Gateway
+            也是依情境使用的泛稱，別只靠設備外殼名稱來判斷功能。
+          </p>
         </div>
+      </section>
+    </main>
+    <footer>
+      <div class="shell footer-inner">
+        <span
+          >網路現場手冊・網路設備互動圖鑑 · 除另有標示外採
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            rel="license"
+            >CC BY-SA 4.0</a
+          >｜署名：P.Choco / popuchoco</span
+        ><span>適合初學者與 CCNA 入門複習｜<a href="#top">回到頁首</a></span>
       </div>
-    </section>
-
-    <section class="section" id="quiz">
-      <div class="shell quiz-wrap">
-        <aside class="quiz-intro"><span class="kicker">10 / 快速確認</span><h2>換你做一次判斷</h2><p>用設備、媒介存取、VLAN、交換方式與效能概念做情境練習，看看你能否從觀測線索推回網路行為。</p></aside>
-        <div class="quiz-card"><div class="quiz-progress"><span id="quiz-count">第 1 / 7 題</span><span id="quiz-score">得分 0</span></div><span class="quiz-step" id="quiz-step">情境題・選一個答案</span><h3 id="quiz-question"></h3><div class="quiz-options" id="quiz-options"></div><p class="quiz-feedback" id="quiz-feedback" aria-live="polite">選一個答案後會顯示解析。</p><button class="button button-primary" id="quiz-next" type="button" hidden>下一題</button></div>
-      </div>
-    </section>
-
-    <section class="sources">
-      <div class="shell">
-        <h2>參考教材與延伸閱讀</h2>
-        <p class="sources-intro">內容以計算機網路入門教材、IETF / OASIS 規格與 Cisco CCNA「Introduction to Networks」核心主題整理；互動展示沿用逐步封包路徑與欄位檢視的學習方式。</p>
-        <div class="source-grid">
-          <a class="source-link" href="https://www.netacad.com/courses/ccna-introduction-networks" target="_blank" rel="noreferrer"><strong>Cisco Networking Academy・CCNA: Introduction to Networks</strong><span>網路架構、交換器、路由器、IP 與乙太網路基礎課程</span></a>
-          <a class="source-link" href="https://learningnetwork.cisco.com/s/ccna-exam-topics" target="_blank" rel="noreferrer"><strong>Cisco CCNA Exam Topics</strong><span>官方考試範圍：VLAN、交換器、路由判斷與網路拓樸</span></a>
-          <a class="source-link" href="https://www.cisco.com/site/us/en/learn/topics/networking/what-is-an-ethernet-switch.html" target="_blank" rel="noreferrer"><strong>Cisco・What is an Ethernet Switch?</strong><span>Hub 與交換器的 Layer 1 / MAC 轉送差異</span></a>
-          <a class="source-link" href="https://www.cisco.com/site/us/en/learn/topics/small-business/how-does-a-router-work.html" target="_blank" rel="noreferrer"><strong>Cisco・How Does a Router Work?</strong><span>目的 IP、路由表、下一跳與路由器功能</span></a>
-          <a class="source-link" href="https://www.cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/14976-50.html" target="_blank" rel="noreferrer"><strong>Cisco・Inter-VLAN Routing with an External Router</strong><span>802.1Q Trunk 與 VLAN 間路由示例</span></a>
-          <a class="source-link" href="https://sathee.iitk.ac.in/sathee-cuet/student-corner/ncert-books/class-12/computer-science/chapter-10-computer-networks/" target="_blank" rel="noreferrer"><strong>NCERT Computer Science・Computer Networks</strong><span>Bus、Ring、Star、Mesh 與網路拓樸教材</span></a>
-          <a class="source-link" href="https://www.cisco.com/en/US/docs/internetworking/troubleshooting/guide/tr1904.html" target="_blank" rel="noreferrer"><strong>Cisco・Troubleshooting Ethernet</strong><span>CSMA/CD、碰撞退避與全雙工乙太網路</span></a>
-          <a class="source-link" href="https://www.cisco.com/c/en/us/td/docs/switches/datacenter/nexus3000/sw/layer2/503_U3_1/b_Cisco_n3k_Layer_2_Switching_Config_503_U31_chapter_0111.html" target="_blank" rel="noreferrer"><strong>Cisco・Access / Trunk Interfaces</strong><span>802.1Q VLAN 標籤、Trunk、Access 與 Native VLAN</span></a>
-          <a class="source-link" href="https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/10543-chapter20.html" target="_blank" rel="noreferrer"><strong>Cisco・Broadcast Storm 與 STP</strong><span>交換迴圈、泛洪訊框與生成樹避免迴圈</span></a>
-          <a class="source-link" href="https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html" target="_blank" rel="noreferrer"><strong>OASIS・MQTT Version 5.0</strong><span>CONNECT、PUBLISH、QoS 0/1/2 與控制封包流程</span></a>
-          <a class="source-link" href="https://www.rfc-editor.org/rfc/rfc6349.html" target="_blank" rel="noreferrer"><strong>IETF RFC 6349・TCP Throughput Testing</strong><span>Throughput、RTT、瓶頸頻寬與 Bandwidth-Delay Product</span></a>
-          <a class="source-link" href="https://www.rfc-editor.org/rfc/rfc9065.html" target="_blank" rel="noreferrer"><strong>IETF RFC 9065・Network Operations Vocabulary</strong><span>Throughput、Goodput、Loss 與延遲的網路量測用語</span></a>
-          <a class="source-link" href="https://netlab.ulusofona.pt/rc/book/1-introduction/1_04/index.htm" target="_blank" rel="noreferrer"><strong>Kurose & Ross・The Network Core</strong><span>電路交換、訊息交換、封包交換與逐跳傳遞</span></a>
-          <a class="source-link" href="https://protocol-explorer-alpha.vercel.app/" target="_blank" rel="noreferrer"><strong>互動形式參考・Protocol Explorer</strong><span>逐步追蹤封包的路徑與協定欄位</span></a>
-          <a class="source-link" href="https://protocolexplorer.org/zh-Hant" target="_blank" rel="noreferrer"><strong>繁體中文互動參考・Protocol Explorer</strong><span>網路拓樸、時序圖與封包檢視器</span></a>
-        </div>
-        <p class="method-note">學習提示：OSI 層數是理解功能的簡化模型；家用「數據機／路由器」常整合數據機、路由、防火牆、交換器與無線基地台。Gateway 也是依情境使用的泛稱，別只靠設備外殼名稱來判斷功能。</p>
-      </div>
-    </section>
-  </main>
-  <footer><div class="shell footer-inner"><span>網路現場手冊・網路設備互動圖鑑</span><span>適合初學者與 CCNA 入門複習｜<a href="#top">回到頁首</a></span></div></footer>
-  <script>
-    const icon = (paths) => `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${paths}</svg>`;
-    const icons = {
-      hub: icon('<rect x="4" y="8" width="16" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 12h.1M10 12h.1M13 12h.1M16 12h.1M8 8V5m8 3V5m-8 11v3m8-3v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'),
-      modem: icon('<rect x="3.5" y="7" width="17" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 13c1.2-2 2.4-2 3.6 0s2.4 2 3.6 0 2.4-2 3.6 0M7 18v2m10-2v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'),
-      repeater: icon('<path d="M4 18h16M6.5 15.5a8 8 0 0 1 11 0M9.5 12.5a4 4 0 0 1 5 0M12 9V5m-2 0h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'),
-      bridge: icon('<path d="M4 7h16M4 17h16M7 7v10m10-10v10M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.7"/>'),
-      switch: icon('<rect x="3" y="7" width="18" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 10v4m3-4v4m4-4v4m3-4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
-      ap: icon('<path d="M12 17v3m-4 0h8M5.6 13.4a9 9 0 0 1 12.8 0M8.5 10.5a5 5 0 0 1 7 0M11 8a1.5 1.5 0 0 1 2 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'),
-      router: icon('<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M8 12h8m-3-3 3 3-3 3m-2-6-3 3 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'),
-      gateway: icon('<path d="M3.5 12h5m7 0h5M8.5 7H15a5 5 0 0 1 0 10H8.5a5 5 0 0 1 0-10Z" stroke="currentColor" stroke-width="1.7"/><path d="M11 9.5 9 12l2 2.5m2-5 2 2.5-2 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>')
-    };
-    const devices = [
-      {id:'hub', name:'集線器 Hub', short:'訊號複製・不看位址', type:'訊號匯集', layer:'OSI 第 1 層・實體層', subtitle:'把收到的訊號送往其他連接埠', description:'Hub 是多埠的實體層裝置。某個埠收到訊號時，它不解析 MAC，也不會記住裝置位置，而是把訊號複製到其他連接埠；同一時間所有端點共享媒介。', tags:['Bits / 電氣訊號','所有連接埠都看得到','半雙工・碰撞共享域'], asideTitle:'和 Switch 最大的差異', aside:'Hub 不會按 MAC 只送給目標埠；Switch 會學習來源 MAC，已知目的地時只轉送到對應埠。Hub 已很少用於現代乙太網路。', flow:['訊號進入 Hub','Hub 不查 MAC；複製至其他埠','所有連接端點都收到訊號'], output:'複製到所有其他埠', device:'Hub', color:'#bf6c16'},
-      {id:'modem', name:'數據機 Modem', short:'調變 / 解調・接入 ISP', type:'接入線路', layer:'實體層功能・依媒介而異', subtitle:'讓資料能透過電信業者的接入線路傳送', description:'Modem 是 modulator-demodulator（調變解調器）：送端把資料轉成適合特定通道傳送的訊號，收端再還原。不同接入型態會使用不同訊號與媒介，例如 DSL 或 Cable；光纖終端通常稱 ONT/ONU，功能不應一概等同傳統類比數據機。', tags:['Modulator ↔ Demodulator','連接 ISP 接入網','常與路由器整合'], asideTitle:'它不是 Router', aside:'數據機負責接入特定 ISP 線路；路由器負責在 IP 網路之間轉送封包。家用「數據機」常是 Modem + Router + Switch + AP 的整合設備。', flow:['LAN 資料抵達 Modem','調變 / 封裝為接入線路訊號','訊號送往 ISP 接入網'], output:'轉換訊號型態，送上 ISP 線路', device:'Modem', color:'#bb6a1c'},
-      {id:'repeater', name:'中繼器 Repeater', short:'重整訊號・延伸媒介', type:'訊號延伸', layer:'OSI 第 1 層・實體層', subtitle:'接收並重新產生訊號，延長傳輸範圍', description:'Repeater 在實體媒介上接收較弱或已衰減的訊號，再以可辨識的形式重新產生並送出，延伸傳輸距離。它不讀 MAC 或 IP，也不會選擇目的裝置。Wi-Fi 延伸器是常見的消費級近似例子，但可能同時含有其他功能。', tags:['訊號再生・不是選路','不解析 Frame / Packet','常見於長距離鏈路'], asideTitle:'它不會讓頻寬憑空加倍', aside:'中繼器讓訊號能走得更遠，但仍受媒介、干擾與設備能力限制；無線延伸器若共用無線回程，實際效能也會受回程設計影響。', flow:['較弱訊號抵達 Repeater','重新定時、整形或再生訊號','以可辨識訊號往下一段延伸'], output:'沿同一媒介繼續傳送', device:'Repeater', color:'#12827b'},
-      {id:'bridge', name:'橋接器 Bridge', short:'學 MAC・連接 L2 區段', type:'區網橋接', layer:'OSI 第 2 層・資料連結層', subtitle:'連接區網區段，依 MAC 選擇是否轉送', description:'透明橋接器會從進入訊框的來源 MAC 學習該裝置位於哪個埠，並用目的 MAC 與橋接表決定轉送或過濾。它可連接兩個 LAN 區段；現代交換器可以視為多埠橋接的延伸。', tags:['讀取 MAC 位址','學習 / 轉送 / 過濾 Frame','分隔碰撞域'], asideTitle:'Bridge 和 Switch 的關係', aside:'Bridge 是概念與傳統少埠設備；Switch 通常有很多埠，並以硬體快速執行相似的 Layer 2 轉送工作。', flow:['讀取來源 MAC，更新橋接表','比對目的 MAC 所在的區段','已知在另一側才轉送；在本側則過濾'], output:'只跨需要的區段轉送', device:'Bridge', color:'#117da2'},
-      {id:'switch', name:'交換器 Switch', short:'學 MAC・轉送 Frame', type:'區網交換', layer:'OSI 第 2 層・資料連結層', subtitle:'用 MAC 位址把 Frame 送到正確的連接埠', description:'Switch 讀取進入乙太網路 Frame 的來源 MAC 來學習裝置位置，並查目的 MAC 位址表。已知的單點傳送通常只從對應埠送出；廣播與未知目的單點傳送會在同一 VLAN 內泛洪。', tags:['MAC Address Table','每埠獨立碰撞域','VLAN 劃分廣播域'], asideTitle:'它不是「一定只送一個埠」', aside:'已知目的 MAC 時會精確轉送；廣播、未知目的單點傳送仍可能向同 VLAN 的多個埠泛洪。VLAN 與 STP 等功能會進一步影響轉送範圍。', flow:['Switch 學習來源 MAC 與進入埠','查表：目的 MAC 在右側埠','Frame 只轉送到已知目的埠'], output:'依 MAC 位址表定向轉送', device:'Switch', color:'#127e79'},
-      {id:'ap', name:'無線基地台 Access Point', short:'Wi-Fi 接入・連到有線 LAN', type:'無線接入', layer:'實體層 + 資料連結層功能', subtitle:'讓無線用戶端加入區域網路', description:'Access Point 提供 802.11 無線用戶端接入，並把無線側與有線區域網路橋接起來。用戶端需先關聯（association），安全網路還需通過驗證與加密程序；獨立 AP 本身不一定負責 NAT 或路由。', tags:['802.11 無線接入','常以 L2 bridge 連到 LAN','需區分 AP 與無線路由器'], asideTitle:'AP 不等於 Wi-Fi Router', aside:'獨立 AP 主要提供無線接入；常見無線路由器則可能同時整合 AP、交換器、路由器與防火牆。先看實際功能，再判斷設備角色。', flow:['筆電透過 Wi-Fi 關聯 AP','AP 將資料橋接至有線 LAN','有線交換器繼續轉送 Frame'], output:'橋接無線端與有線 LAN', device:'Access Point', color:'#147da3'},
-      {id:'router', name:'路由器 Router', short:'看目的 IP・跨網路選路', type:'網路互連', layer:'OSI 第 3 層・網路層', subtitle:'根據目的 IP 與路由表決定下一跳', description:'Router 連接不同 IP 網路。它查看 Packet 的目的 IP，依路由表選出最合適路由與下一跳，再透過對應介面轉送。路由到新鏈路時，原本的 L2 Frame 會被拆掉並重新封裝；通常端到端目的 IP 不變。', tags:['Destination IP','Routing Table / Next Hop','每跳重建 L2 Frame'], asideTitle:'MAC 和 IP 要分層看', aside:'主機把 Frame 交給預設閘道器時，Frame 目的 MAC 是同網段路由器介面；內層 IP 目的位址仍是遠端主機。Router 對下一段重新建立 Frame。', flow:['比對目的 IP 與路由表','選出口與下一跳','移除舊 Frame，建立下一段 Frame'], output:'把 Packet 送往下一個 IP 網路', device:'Router', color:'#147da3'},
-      {id:'gateway', name:'閘道器 Gateway', short:'出口 / 系統互通的轉換點', type:'網路邊界', layer:'依用途而定・不是固定 OSI 層', subtitle:'把流量送出本地網路，或在不同系統間轉換', description:'Gateway 是廣義的互連或轉換節點。在 IP 網路設定中，default gateway 通常指主機離開本地子網時交付 Frame 的下一跳路由器介面；在其他情境，gateway 也可能轉譯不同協定、應用或網路系統。', tags:['Default Gateway = 常見下一跳','Gateway 是廣義角色名稱','可整合 Proxy / Firewall 等功能'], asideTitle:'Gateway 不一定是另一種盒子', aside:'在一般 IPv4 LAN 中，預設閘道器常是 Router 的 LAN 介面。這裡的「Gateway」描述的是流量跨出本地範圍的角色；Router 也常兼任此角色。', flow:['主機判斷目的地不在本地子網','把 Frame 交給 Default Gateway','Gateway / Router 依路由表轉送'], output:'離開本地網路的第一個下一跳', device:'Gateway', color:'#b86138'}
-    ];
-    const deviceTabs = document.getElementById('device-tabs');
-    let currentDevice = 'hub';
-    let flowTimer;
-    devices.forEach((d, i) => {
-      const b = document.createElement('button'); b.type='button'; b.className='device-tab'; b.role='tab'; b.id=`tab-${d.id}`; b.setAttribute('aria-selected', String(i===0)); b.setAttribute('aria-controls','device-title'); b.tabIndex=i===0?0:-1;
-      b.innerHTML = `<span class="device-icon">${icons[d.id]}</span><span><strong>${d.name}</strong><small>${d.short}</small></span>`;
-      b.addEventListener('click',()=>selectDevice(d.id));
-      b.addEventListener('keydown',e=>{ if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)){e.preventDefault(); const all=[...deviceTabs.querySelectorAll('button')]; const delta=(e.key==='ArrowDown'||e.key==='ArrowRight')?1:-1; const next=(all.indexOf(b)+delta+all.length)%all.length; all[next].focus(); all[next].click();}});
-      deviceTabs.appendChild(b);
-    });
-    function deviceSvg(d, activeStep=-1) {
-      const router = d.id==='router'||d.id==='gateway';
-      const ap=d.id==='ap', modem=d.id==='modem', repeater=d.id==='repeater';
-      const start = `<g><rect class="diagram-node" x="24" y="86" width="112" height="58" rx="11"/><path d="M48 106h23v15H48zM53 101h13v5H53zM53 125h3m6 0h3" fill="none" stroke="#648192" stroke-width="1.6"/><text class="diagram-label" x="80" y="162" text-anchor="middle">${ap?'Wi-Fi 用戶端':'來源主機'}</text><text class="diagram-sub" x="80" y="176" text-anchor="middle">${router?'192.168.10.20':ap?'802.11 client':'MAC A'}</text></g>`;
-      const target1 = `<g><rect class="diagram-node" x="617" y="49" width="118" height="55" rx="11"/><path d="M640 68h24v16h-24zm4-5h16v5h-16z" fill="none" stroke="#648192" stroke-width="1.5"/><text class="diagram-label" x="676" y="122" text-anchor="middle">目的主機 A</text><text class="diagram-sub" x="676" y="136" text-anchor="middle">${router?'192.168.20.14':'MAC B'}</text></g>`;
-      const target2 = `<g><rect class="diagram-node" x="617" y="144" width="118" height="55" rx="11"/><path d="M640 163h24v16h-24zm4-5h16v5h-16z" fill="none" stroke="#9aadb8" stroke-width="1.5"/><text class="diagram-label" x="676" y="217" text-anchor="middle">旁聽端點</text><text class="diagram-sub" x="676" y="229" text-anchor="middle">${router?'另一個子網':'MAC C'}</text></g>`;
-      const deviceX = repeater?343:316, deviceW=128;
-      const symbol = ap ? '<path class="diagram-icon" d="M25 37h38M32 30a18 18 0 0 1 24 0M38 24a9 9 0 0 1 12 0M44 41v7m-9 0h18" transform="translate(0 -12)"/>' : modem ? '<path class="diagram-icon" d="M31 33c7-15 13 15 20 0s13 15 20 0m-40 17h40"/>' : repeater ? '<path class="diagram-icon" d="M27 43h42m-37-7a23 23 0 0 1 32 0m-24-7a12 12 0 0 1 16 0"/>' : router ? '<circle class="diagram-icon" cx="48" cy="40" r="18"/><path class="diagram-icon" d="M37 40h22m-8-8 8 8-8 8m-2-16-8 8 8 8"/>' : '<path class="diagram-icon" d="M27 34h42m-36 12h30m-28-18v22m24-22v22"/>';
-      let leftPath=`M136 115H${deviceX}`, right1=`M${deviceX+deviceW} 105H573Q600 105 617 78`, right2=`M${deviceX+deviceW} 128H566Q594 128 617 171`;
-      if(modem) { right1=`M${deviceX+deviceW} 115H544`; right2=''; }
-      if(router) { right1=`M${deviceX+deviceW} 98H584Q601 98 617 76`; right2=`M${deviceX+deviceW} 139H584Q600 139 617 171`; }
-      const activeLeft = activeStep>=0 && activeStep<2;
-      const activeRight1 = activeStep>=1;
-      const activeRight2 = activeStep>=1 && (d.id==='hub'||activeStep===2);
-      const lines=`<path class="diagram-wire ${activeLeft?'active':''}" d="${leftPath}"/><path class="diagram-wire ${activeRight1?'active':'dim'}" d="${right1}"/>${right2?`<path class="diagram-wire ${activeRight2?'active':'dim'}" d="${right2}"/>`:''}`;
-      const dests=modem?`<path d="M546 85c-12 0-18-7-18-16s7-16 17-17c4-12 13-17 24-17 11 0 19 6 22 15 11 1 18 7 18 17 0 10-8 18-19 18z" fill="#e4f2f5" stroke="#afd0da" stroke-width="1.4"/><text class="diagram-label" x="569" y="67" text-anchor="middle">ISP 接入網</text><text class="diagram-sub" x="569" y="79" text-anchor="middle">DOCSIS / DSL</text>`: target1+target2;
-      const leftText = router?'來源子網 192.168.10.0/24':ap?'無線網路':'同一區網';
-      const rightText=router?'目的子網 192.168.20.0/24':modem?'業者線路':'交換媒介';
-      let extras='';
-      if(repeater) extras=`<path class="diagram-wire ${activeStep>=1?'active':''}" d="M471 115H617"/>`;
-      if(ap) extras=`<path class="diagram-wire ${activeStep>=1?'active':''}" d="M444 115H617"/><path d="M368 58c22-19 51-19 73 0M377 68c17-13 37-13 54 0" fill="none" stroke="#78b7be" stroke-width="2" stroke-dasharray="3 5"/><text class="diagram-sub" x="410" y="43" text-anchor="middle">無線關聯</text>`;
-      const note = `<text class="diagram-note" x="380" y="214" text-anchor="middle">${d.output}</text><text class="diagram-sub" x="78" y="37" text-anchor="middle">${leftText}</text><text class="diagram-sub" x="564" y="37" text-anchor="middle">${rightText}</text>`;
-      const dots = activeStep>=0 ? `<circle class="packet-dot show" cx="${activeStep===0?188:activeStep===1?465:590}" cy="${activeStep===2&&d.id==='hub'?171:115}" r="6"/>${d.id==='hub'&&activeStep>=2?'<circle class="packet-dot show" cx="590" cy="78" r="6"/>':''}` : '<circle class="packet-dot" cx="188" cy="115" r="6"/>';
-      return `${lines}${extras}${start}${dests}<rect class="diagram-device" x="${deviceX}" y="76" width="${deviceW}" height="78" rx="13"/>${symbol}<text x="${deviceX+deviceW/2}" y="171" text-anchor="middle" fill="#17384b" font-size="13" font-weight="800">${d.device}</text><text x="${deviceX+deviceW/2}" y="187" text-anchor="middle" fill="#728797" font-size="10">${d.layer.split('・')[0]}</text>${note}${dots}`;
-    }
-    function selectDevice(id) {
-      clearTimeout(flowTimer); currentDevice=id; const d=devices.find(x=>x.id===id);
-      document.querySelectorAll('.device-tab').forEach(b=>{const on=b.id===`tab-${id}`; b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1;});
-      document.getElementById('device-kicker').textContent=d.type; document.getElementById('device-title').textContent=d.name; document.getElementById('device-subtitle').textContent=d.subtitle; document.getElementById('device-layer').textContent=d.layer;
-      document.getElementById('device-description').textContent=d.description; document.getElementById('device-aside-title').textContent=d.asideTitle; document.getElementById('device-aside').textContent=d.aside;
-      document.getElementById('device-tags').innerHTML=d.tags.map((t,i)=>`<span class="tag ${i===1?'teal':i===2?'amber':''}">${t}</span>`).join('');
-      const svg=document.getElementById('device-diagram'); svg.innerHTML=deviceSvg(d); svg.style.setProperty('--device-color',d.color); svg.setAttribute('aria-label',`${d.name}：${d.output}`);
-      document.getElementById('device-flow-status').textContent='觀察它如何處理剛收到的訊框。'; document.getElementById('device-play').disabled=false;
-    }
-    document.getElementById('device-play').addEventListener('click',()=>{
-      clearTimeout(flowTimer); const d=devices.find(x=>x.id===currentDevice), status=document.getElementById('device-flow-status'), btn=document.getElementById('device-play'); let i=0; btn.disabled=true;
-      const tick=()=>{document.getElementById('device-diagram').innerHTML=deviceSvg(d,i); status.textContent=`步驟 ${i+1} / ${d.flow.length}：${d.flow[i]}`; i++; if(i<d.flow.length) flowTimer=setTimeout(tick,1150); else { flowTimer=setTimeout(()=>{status.textContent=`結果：${d.output}。`; btn.disabled=false; document.getElementById('device-diagram').innerHTML=deviceSvg(d);},1150);}}; tick();
-    });
-    selectDevice('hub');
-
-    const topologies={
-      bus:{name:'匯流排 Bus',context:'共享單一骨幹媒介',summary:'所有節點掛接在同一條共享骨幹線上，傳送時訊號沿媒介傳播。',adv:'線材與中央設備需求較少；概念簡單。',trade:'共享媒介易競用，故障定位與擴充不便。',failure:'骨幹或終端故障可能影響整段網路；單一支線故障通常只影響該端點。',nodes:[[100,78],[200,78],[300,78],[400,78],[500,78],[100,182],[200,182],[300,182],[400,182],[500,182]],links:'bus'},
-      star:{name:'星狀 Star',context:'常見於交換式 LAN',summary:'每個端點各自連到中央節點，例如交換器或無線基地台。',adv:'新增端點容易；單一終端線路故障通常只影響該端點。',trade:'需要中央設備與較多獨立線路；中心設備會是關鍵點。',failure:'端點支線壞掉影響範圍小；中央交換器故障則可能中斷整個星狀區域。',nodes:[[300,130],[120,55],[130,205],[300,44],[475,55],[470,205]],links:'star'},
-      tree:{name:'樹狀 Tree',context:'分層 / 階層式 LAN',summary:'以根節點向下連接多層匯聚與接取設備，形成分支結構。',adv:'適合分層管理與逐層擴充，常見於校園或企業 LAN。',trade:'上層匯聚鏈路承載較多流量；分層設計需規劃冗餘。',failure:'某個接取分支故障通常局部受影響；根部或上聯故障會波及較大範圍。',nodes:[[300,40],[180,112],[420,112],[105,197],[250,197],[350,197],[495,197]],links:'tree'},
-      ring:{name:'環狀 Ring',context:'封閉鏈路 / 環網設計',summary:'每個節點通常與左右相鄰節點相連，連線形成一個環。',adv:'路徑規則、易於描述；有些環網可藉雙環或保護切換提高韌性。',trade:'需管理環路與轉送機制；簡單單環易受斷線影響。',failure:'未具備保護路徑時，單一斷點可能破壞環；雙環等方案可提供備援。',nodes:[[300,38],[482,105],[435,211],[165,211],[118,105]],links:'ring'},
-      mesh:{name:'網狀 Mesh',context:'多路徑 / 韌性設計',summary:'節點之間有多條互連路徑，可採全網狀或部分網狀。',adv:'多條路徑能提供冗餘；部分鏈路失效時仍可能繞路。',trade:'全網狀線路與管理成本高；路由與環路控制更重要。',failure:'單一鏈路失效通常不會斷網，但多處失效可能切斷某些路徑。',nodes:[[300,36],[470,105],[405,209],[195,209],[130,105]],links:'mesh'}
-    };
-    const topoTabs=document.getElementById('topology-tabs'); let activeTopology='star';
-    Object.entries(topologies).forEach(([key,t],i)=>{const b=document.createElement('button');b.type='button';b.className='topology-tab';b.role='tab';b.id=`topo-${key}`;b.setAttribute('aria-selected',String(key==='star'));b.innerHTML=`<span>${t.name}</span><span>${String(i+1).padStart(2,'0')}</span>`;b.addEventListener('click',()=>selectTopology(key));topoTabs.appendChild(b);});
-    function topologyLinks(key,nodes){
-      const pairs=[];
-      if(key==='star') for(let i=1;i<nodes.length;i++) pairs.push([0,i]);
-      if(key==='tree') [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]].forEach(x=>pairs.push(x));
-      if(key==='ring') for(let i=0;i<nodes.length;i++) pairs.push([i,(i+1)%nodes.length]);
-      if(key==='mesh') for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++) pairs.push([i,j]);
-      if(key==='bus') { pairs.push(['bar',0],['bar',1],['bar',2],['bar',3],['bar',4],['bar',5],['bar',6],['bar',7],['bar',8],['bar',9]); }
-      return pairs;
-    }
-    function renderTopology(key, animate=false){
-      const t=topologies[key], svg=document.getElementById('topology-diagram'); let s='';
-      if(key==='bus'){
-        s+='<path class="topology-link busbar" d="M65 130H535"/><path d="M65 119v22m470-22v22" stroke="#bf6c16" stroke-width="4"/><text class="topology-label" x="300" y="154" text-anchor="middle">共享骨幹線 / Bus</text>';
-        t.nodes.forEach((p,i)=>{const x=p[0]; const y=i<5?74:186; const end=i<5?130:130; s+=`<path class="topology-link ${animate&&i===0?'highlight':''}" d="M${x} ${y<130?y+18:y-18}V${end}"/><circle class="topology-node host" cx="${x}" cy="${y}" r="17"/><text class="topology-label" x="${x}" y="${y+4}" text-anchor="middle">${i+1}</text>`;});
-      } else {
-        const pairs=topologyLinks(key,t.nodes); pairs.forEach(([a,b],i)=>{const p=t.nodes[a],q=t.nodes[b]; const active=animate&&(i===0||i===1); s+=`<path class="topology-link ${active?'highlight':''}" d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}"/>`;});
-        t.nodes.forEach((p,i)=>{const center=(key==='star'&&i===0)||(key==='tree'&&i===0); s+=`<circle class="topology-node ${center?'center':'host'}" cx="${p[0]}" cy="${p[1]}" r="${center?22:17}"/><text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" fill="${center?'#c6e7ea':'#3c5869'}" font-size="${center?9:10}" font-weight="800">${center?(key==='star'?'SW':'CORE'):`${i}`}</text>`;});
-      }
-      svg.innerHTML=s;
-    }
-    function selectTopology(key){activeTopology=key;const t=topologies[key]; document.querySelectorAll('.topology-tab').forEach(b=>b.setAttribute('aria-selected',String(b.id===`topo-${key}`)));document.getElementById('topology-title').textContent=t.name;document.getElementById('topology-summary').textContent=t.summary;document.getElementById('topology-context').textContent=t.context;document.getElementById('topology-advantage').textContent=t.adv;document.getElementById('topology-tradeoff').textContent=t.trade;document.getElementById('topology-failure').textContent=t.failure;renderTopology(key);}
-    selectTopology('star');
-    document.getElementById('topology-play').addEventListener('click',()=>{renderTopology(activeTopology,true);setTimeout(()=>renderTopology(activeTopology),2200);});
-
-    const routes=[{network:'192.168.20.0/24',next:'G0/1 · 直連',type:'connected',id:'192.168.20.14'},{network:'10.4.0.0/16',next:'10.0.0.2 · G0/2',type:'static',id:'10.4.0.8'},{network:'0.0.0.0/0',next:'203.0.113.1 · WAN',type:'default',id:'any'}];
-    function updateRoute(){const dest=document.getElementById('route-destination').value; const chosen=dest==='192.168.20.14'?'192.168.20.0/24':'10.4.0.0/16'; const rows=document.getElementById('route-rows');rows.innerHTML=routes.map(r=>`<tr class="${r.network===chosen?'chosen':''}"><td>${r.network}</td><td>${r.next}</td><td>${r.network===chosen?'最長前綴相符':'候選路由'}</td></tr>`).join('');const svg=document.getElementById('route-diagram');svg.innerHTML=`<rect class="route-lan" x="10" y="38" width="145" height="152" rx="16"/><rect class="route-lan" x="496" y="38" width="153" height="152" rx="16"/><path class="route-line active" d="M115 114H250M410 96H532"/><path class="route-line ${dest==='10.4.0.8'?'active':''}" d="M410 136H532"/><rect class="route-node" x="35" y="86" width="82" height="48" rx="9"/><rect class="route-router" x="250" y="73" width="160" height="87" rx="15"/><rect class="route-node" x="531" y="67" width="96" height="52" rx="9"/><rect class="route-node" x="531" y="134" width="96" height="43" rx="9"/><text class="route-label" x="76" y="106" text-anchor="middle">PC-A</text><text class="route-small" x="76" y="121" text-anchor="middle">192.168.10.20</text><text x="330" y="109" text-anchor="middle" fill="#d2ecee" font-size="13" font-weight="800">Router</text><text x="330" y="129" text-anchor="middle" fill="#a6c5cc" font-size="10">Routing Table</text><text class="route-label" x="579" y="88" text-anchor="middle">LAN B</text><text class="route-small" x="579" y="103" text-anchor="middle">192.168.20.14</text><text class="route-label" x="579" y="153" text-anchor="middle">Remote</text><text class="route-small" x="579" y="168" text-anchor="middle">10.4.0.8</text><text class="route-small" x="180" y="98" text-anchor="middle">Default GW</text><text class="route-small" x="463" y="85" text-anchor="middle">${dest==='192.168.20.14'?'192.168.20.0/24':'10.4.0.0/16'}</text><text class="route-small" x="330" y="204" text-anchor="middle">目的 IP ${dest} → ${chosen} → ${dest==='192.168.20.14'?'G0/1':'10.0.0.2 / G0/2'}</text>`;svg.setAttribute('aria-label',`路由器依目的 IP ${dest} 選擇 ${chosen} 路由`);}
-    document.getElementById('route-destination').addEventListener('change',updateRoute);updateRoute();
-
-    // Switching-method animation: a separate data unit is forwarded at each stage.
-    const switchModes={
-      circuit:{title:'電路交換 Circuit Switching',summary:'先建立一條端到端路徑並預留資源，再沿著該電路傳送。',steps:5,labels:['開始建立電路','沿路節點配置電路資源','電路建立完成，開始傳送','資料沿固定路徑連續傳輸','結束通訊，釋放電路資源']},
-      message:{title:'訊息交換 Message Switching',summary:'整則訊息逐節點儲存再轉送；每站收完整則訊息才開始下一段。',steps:4,labels:['來源送出整則訊息','S1 必須先收完整則訊息，再轉送到 S2','S2 收到完整訊息後，再轉送到目的端','整則訊息抵達目的端']},
-      packet:{title:'封包交換 Packet Switching',summary:'把訊息切成小封包；節點收到一包就能繼續轉送，鏈路可由多個流量按需共用。',steps:6,labels:['訊息切成封包 P1、P2、P3','P1 到達 S1；P2 可在來源到 S1 傳送','P1 到達 S2；P2、P3 也各自前進','各鏈路可同時承載不同封包','目的端收齊封包，交給上層處理','封包流程完成']}
-    };
-    let netSwitchMode='packet', netSwitchStep=0, netSwitchTimer=null;
-    function drawSwitching(){
-      const data=switchModes[netSwitchMode], xs=[92,292,488,668], names=['來源','Switch S1','Switch S2','目的端']; let svg='';
-      for(let i=0;i<3;i++) svg+=`<path class="switch-link ${netSwitchStep>i?'active':''}" d="M${xs[i]+(i===0?37:41)} 105H${xs[i+1]-(i===2?38:41)}"/>`;
-      xs.forEach((x,i)=>{const core=i===1||i===2; svg+=`<rect class="switch-node ${core?'core':''}" x="${x-(core?45:38)}" y="77" width="${core?90:76}" height="56" rx="11"/><text x="${x}" y="101" text-anchor="middle" fill="${core?'#d0e9eb':'#38576a'}" font-size="12" font-weight="800">${names[i]}</text><text x="${x}" y="118" text-anchor="middle" fill="${core?'#a8cbd1':'#7a8e9a'}" font-size="9">${i===0?'192.168.30.22':i===3?'203.0.113.20':i===1?'收訊框 / 緩衝':'查路徑 / 緩衝'}</text>`;});
-      if(netSwitchMode==='circuit'){
-        if(netSwitchStep>=1) svg+=`<path d="M${xs[0]+40} 105H${xs[3]-42}" stroke="#168a84" stroke-width="5" stroke-dasharray="4 5" opacity=".65"/>`;
-        const shown=Math.max(0,netSwitchStep-1); if(shown>0) for(let n=0;n<Math.min(3,shown);n++) svg+=`<circle class="switch-packet" cx="${135+n*14}" cy="97" r="5"/>`;
-        svg+=`<text class="switch-label" x="380" y="169" text-anchor="middle">${netSwitchStep===0?'Control: request circuit':'Dedicated path / resources reserved'}</text>`;
-      } else if(netSwitchMode==='message'){
-         const pos=[0,1,2,3][Math.min(3,netSwitchStep)]; const x=xs[pos]; svg+=`<rect class="switch-packet" x="${x-28}" y="88" width="56" height="26" rx="6"/><text x="${x}" y="105" text-anchor="middle" fill="#563d16" font-size="10" font-weight="800">WHOLE MSG</text>`;
-        if(netSwitchStep===1) svg+=`<text class="switch-small" x="292" y="160" text-anchor="middle">store entire message first</text>`;
-        if(netSwitchStep===2) svg+=`<text class="switch-small" x="488" y="160" text-anchor="middle">store entire message first</text>`;
-      } else {
-        const positions=[92,292,488,668];
-        for(let n=0;n<3;n++){const pos=Math.max(0,Math.min(3,netSwitchStep-n)); const x=positions[pos]+(pos===0?31:pos===3?-30:0); svg+=`<rect class="switch-packet" x="${x-13}" y="${n===1?112:87}" width="26" height="20" rx="5"/><text x="${x}" y="${n===1?126:101}" text-anchor="middle" fill="#563d16" font-size="9" font-weight="800">P${n+1}</text>`;}
-        svg+=`<text class="switch-label" x="380" y="169" text-anchor="middle">Store-and-forward by packet · links pipeline</text>`;
-      }
-      document.getElementById('switching-diagram').innerHTML=svg; document.getElementById('switching-diagram').setAttribute('aria-label',`${data.title}，${data.labels[Math.min(netSwitchStep,data.steps-1)]}`);
-      document.getElementById('switching-title').textContent=data.title; document.getElementById('switching-summary').textContent=data.summary;
-      document.getElementById('switching-status').textContent=`步驟 ${Math.min(netSwitchStep+1,data.steps)} / ${data.steps}：${data.labels[Math.min(netSwitchStep,data.steps-1)]}`;
-    }
-    document.querySelectorAll('[data-switching]').forEach(b=>b.addEventListener('click',()=>{clearTimeout(netSwitchTimer);netSwitchMode=b.dataset.switching;netSwitchStep=0;document.querySelectorAll('[data-switching]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawSwitching();}));
-    document.getElementById('switching-next').addEventListener('click',()=>{const d=switchModes[netSwitchMode];netSwitchStep=(netSwitchStep+1)%d.steps;drawSwitching();});
-    document.getElementById('switching-play').addEventListener('click',()=>{clearTimeout(netSwitchTimer);netSwitchStep=0;drawSwitching();const tick=()=>{const d=switchModes[netSwitchMode];if(netSwitchStep>=d.steps-1)return;netSwitchTimer=setTimeout(()=>{netSwitchStep++;drawSwitching();tick();},850);};tick();});drawSwitching();
-
-    // Shared-medium CSMA/CD teaching animation.
-    const csmaSvg=document.getElementById('csma-diagram');
-    function drawCsma(mode='idle'){
-      const coll=mode==='collision', send=mode==='send'||mode==='success';
-      csmaSvg.innerHTML=`<path class="csma-wire" d="M140 94H560"/><rect x="270" y="77" width="160" height="34" rx="10" fill="#e5edf1" stroke="#a9bdc7"/><text x="350" y="98" text-anchor="middle" fill="#476374" font-size="12" font-weight="750">shared half-duplex medium</text><rect class="csma-host ${send?'sending':''}" x="32" y="62" width="108" height="64" rx="12"/><rect class="csma-host ${send?'sending':''}" x="560" y="62" width="108" height="64" rx="12"/><text x="86" y="89" text-anchor="middle" fill="#38576a" font-size="12" font-weight="800">Station A</text><text x="86" y="108" text-anchor="middle" fill="#718696" font-size="10">listen / send</text><text x="614" y="89" text-anchor="middle" fill="#38576a" font-size="12" font-weight="800">Station B</text><text x="614" y="108" text-anchor="middle" fill="#718696" font-size="10">listen / send</text><circle class="csma-packet ${coll||send?'visible':''}" cx="${coll?326:220}" cy="94" r="8"/><circle class="csma-packet ${coll||mode==='success'?'visible':''}" cx="${coll?374:490}" cy="94" r="8"/><circle class="csma-collision ${coll?'visible':''}" cx="350" cy="94" r="26"/><text x="350" y="99" text-anchor="middle" fill="#a04b3c" font-size="13" font-weight="900">${coll?'COLLISION':''}</text><text x="350" y="166" text-anchor="middle" fill="#69808e" font-size="11">${coll?'兩個訊框互相干擾':mode==='success'?'依序成功傳送':'載波閒置，等待節點傳送'}</text>`;
-    }
-    function markCsmaStep(index){document.querySelectorAll('#csma-steps li').forEach((li,i)=>li.classList.toggle('current',i===index));}
-    drawCsma();markCsmaStep(0);
-    let csmaTimers=[];const clearCsmaTimers=()=>{csmaTimers.forEach(clearTimeout);csmaTimers=[];};
-    document.getElementById('csma-collide').addEventListener('click',()=>{clearCsmaTimers();drawCsma('collision');markCsmaStep(2);document.getElementById('csma-status').textContent='兩端都偵測到閒置並幾乎同時傳送，訊號碰撞；發送站辨認碰撞後中止本次訊框。';csmaTimers.push(setTimeout(()=>{markCsmaStep(3);document.getElementById('csma-status').textContent='退避示意：首次碰撞隨機選 0 或 1 個 slot time；本次示意 A 抽 0、B 抽 1，若再次碰撞，退避範圍會擴大。';},850),setTimeout(()=>{drawCsma('success');document.getElementById('csma-status').textContent='A 先取得媒介完成傳送；B 等待後重試。隨機退避降低連續碰撞機率，但不保證每次都抽到不同時間。';},1900));});
-    document.getElementById('csma-stagger').addEventListener('click',()=>{clearCsmaTimers();drawCsma('send');markCsmaStep(0);document.getElementById('csma-status').textContent='A 偵測到媒介空閒後開始傳送；B 聽到載波忙碌，先等待，不與 A 同時使用媒介。';csmaTimers.push(setTimeout(()=>{drawCsma('success');markCsmaStep(1);document.getElementById('csma-status').textContent='A 完成後，B 再次偵測媒介並送出。這是 listen-before-send 的基本概念。';},1200));});
-
-    // VLAN lab: diagram the two switches, edge/access ports, and their tagged trunk.
-    let netVlanMode='access';
-    function drawVlanLab(mode=netVlanMode){
-      netVlanMode=mode; const access=mode==='access';
-      const svg=document.getElementById('vlan-diagram');
-      svg.innerHTML=`<path class="vlan-line ${access?'sel':''}" d="M104 83H205M104 212H205M315 147H386M496 83H545M496 212H545"/><rect x="205" y="78" width="110" height="140" rx="13" class="vlan-switch"/><rect x="386" y="78" width="110" height="140" rx="13" class="vlan-switch"/><text x="260" y="131" text-anchor="middle" fill="#d5eff0" font-size="12" font-weight="800">SW1</text><text x="260" y="151" text-anchor="middle" fill="#a4c5cb" font-size="10">Access switch</text><text x="441" y="131" text-anchor="middle" fill="#d5eff0" font-size="12" font-weight="800">SW2</text><text x="441" y="151" text-anchor="middle" fill="#a4c5cb" font-size="10">Access switch</text><rect class="vlan-host" x="16" y="58" width="88" height="50" rx="9"/><rect class="vlan-host alt" x="16" y="187" width="88" height="50" rx="9"/><rect class="vlan-host" x="545" y="58" width="88" height="50" rx="9"/><rect class="vlan-host alt" x="545" y="187" width="88" height="50" rx="9"/><text x="60" y="80" text-anchor="middle" class="vlan-tag" fill="#176c81">PC-A</text><text x="60" y="97" text-anchor="middle" font-size="10" fill="#487283">VLAN 10</text><text x="60" y="209" text-anchor="middle" class="vlan-tag" fill="#96621e">PC-B</text><text x="60" y="226" text-anchor="middle" font-size="10" fill="#8b744d">VLAN 20</text><text x="589" y="80" text-anchor="middle" class="vlan-tag" fill="#176c81">Server A</text><text x="589" y="97" text-anchor="middle" font-size="10" fill="#487283">VLAN 10</text><text x="589" y="209" text-anchor="middle" class="vlan-tag" fill="#96621e">Printer B</text><text x="589" y="226" text-anchor="middle" font-size="10" fill="#8b744d">VLAN 20</text><path d="M315 147H386" stroke="${access?'#a9bec9':'#138a93'}" stroke-width="${access?'3':'5'}" stroke-dasharray="${access?'':'8 5'}"/><text x="350" y="126" text-anchor="middle" font-size="10" font-weight="800" fill="${access?'#647f8e':'#0b7482'}">802.1Q trunk</text><text x="350" y="177" text-anchor="middle" font-size="10" fill="#5e7481">${access?'切換到 Trunk 看標籤':'VID 10 / VID 20 tags'}</text>`;
-      svg.setAttribute('aria-label',`兩台交換器由 802.1Q Trunk 連接；目前聚焦 ${access?'Access 埠':'Trunk 標籤'}`);
-      document.getElementById('vlan-copy').innerHTML=access?'<strong>Access 埠：</strong>一般連接終端設備；入口未標記資料依埠設定歸到一個 access VLAN。':'<strong>Trunk 埠：</strong>交換器上聯可承載多個 VLAN；IEEE 802.1Q 標籤保留 Frame 的 VLAN 身分。Native VLAN 例外需兩端一致。';
-    }
-    document.querySelectorAll('.mode-switch button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.mode-switch button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawTrunkFrame(b.dataset.mode==='trunk'?1:0);}));
-    function drawTrunkFrame(step){
-      document.querySelectorAll('[data-trunk-step]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.trunkStep)===step)));
-      document.querySelectorAll('.mode-switch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===(step===1?'trunk':'access'))));
-      const fields=step===1?[
-        ['Destination MAC','router / SW2'],['Source MAC','SW1 egress'],['TPID','0x8100'],['TCI / VID','30'],['EtherType','0x0800'],['Payload','IP packet'],['FCS','CRC']
-      ]:[['Destination MAC','next hop'],['Source MAC',step===0?'sensor':'switch / server'],['EtherType','0x0800'],['Payload','IP packet'],['FCS','CRC']];
-      document.getElementById('trunk-frame').innerHTML=fields.map(f=>`<span class="frame-field ${f[0].includes('VID')||f[0].includes('tag')?'tagged':''} ${step===1&&f[0].includes('VID')?'active':''}"><small>${f[0]}</small>${f[1]}</span>`).join('');
-      const notes=['Access 入口：終端通常送未標記 Frame。交換器依實際入口埠的 access VLAN 將它分類，不是靠 PC 把 VLAN ID 寫進普通資料 Frame。','Trunk 上聯：交換器在 Frame 的 Source MAC 後、原 EtherType 前插入 4-byte 802.1Q tag；VLAN 30 的識別資訊隨 Frame 跨交換器傳遞。','Access 出口：對端 switch 讀 VID 後放入正確的 VLAN；若出口是 access 埠，送到一般終端的資料 Frame 通常不帶 VLAN tag。'];
-      document.getElementById('trunk-frame-note').textContent=notes[step]; drawVlanLab(step===1?'trunk':'access');
-    }
-    document.querySelectorAll('[data-trunk-step]').forEach(b=>b.addEventListener('click',()=>drawTrunkFrame(Number(b.dataset.trunkStep))));
-    drawTrunkFrame(0);
-
-    // Layer-2 security and loop-safety demonstrations.
-    let securityTopic='hopping', securityProtected=false;
-    function drawSecurity(){
-      const svg=document.getElementById('security-diagram'), title=document.getElementById('security-title'), summary=document.getElementById('security-summary'), copy=document.getElementById('security-copy');
-      if(securityTopic==='hopping'){
-        title.textContent='VLAN Hopping：標籤跨越原本的分段邊界'; summary.textContent='理解雙重 802.1Q 標籤與 Native VLAN 條件，不把存取埠意外變成 Trunk。';
-        svg.innerHTML=`<path class="security-wire ${securityProtected?'safe':'active'}" d="M126 112H222M321 112H418M517 112H617"/><rect class="security-node" x="27" y="80" width="99" height="64" rx="11"/><text class="diagram-label" x="76" y="106" text-anchor="middle">終端裝置</text><text class="diagram-sub" x="76" y="122" text-anchor="middle">Access port</text><rect class="security-node core" x="222" y="76" width="99" height="72" rx="12"/><text x="271" y="105" text-anchor="middle" fill="#d4ecee" font-size="12" font-weight="800">SW1</text><text x="271" y="124" text-anchor="middle" fill="#a5c5cb" font-size="10">Native VLAN</text><rect class="security-node core" x="418" y="76" width="99" height="72" rx="12"/><text x="467" y="105" text-anchor="middle" fill="#d4ecee" font-size="12" font-weight="800">SW2</text><text x="467" y="124" text-anchor="middle" fill="#a5c5cb" font-size="10">802.1Q</text><rect class="security-node" x="617" y="80" width="116" height="64" rx="11"/><text class="diagram-label" x="675" y="106" text-anchor="middle">另一個 VLAN</text><text class="diagram-sub" x="675" y="122" text-anchor="middle">Target host</text><text x="370" y="74" text-anchor="middle" fill="${securityProtected?'#14756c':'#a95c42'}" font-size="10" font-weight="800">${securityProtected?'非信任埠維持 Access / trunk 明確設定':'內層 VID 被下游 switch 處理（需特定條件）'}</text><rect x="344" y="163" width="56" height="22" rx="5" fill="#fff0d7" stroke="#ddb46f"/><text x="372" y="178" text-anchor="middle" fill="#79541a" font-size="9" font-weight="800">${securityProtected?'blocked':'VID 30 → VID 40'}</text><text x="272" y="205" text-anchor="middle" class="diagram-sub">outer tag: native VLAN</text><text x="469" y="205" text-anchor="middle" class="diagram-sub">inner tag: next switch VID</text>`;
-        copy.innerHTML=securityProtected?'<strong>防護重點：</strong><ul><li>用戶端連接埠明確設為 access，不讓非信任端點協商成 trunk。</li><li>只允許需要的 VLAN 通過 trunk；Native VLAN 用未使用 VLAN，避免承載一般用戶流量。</li><li>管理 DTP 與兩端 native VLAN 一致性；依設備支援啟用適當的 L2 控制。</li></ul><p>雙標籤情境受 native VLAN 與拓樸條件限制；重點是安全地配置邊界，不是每個 trunk 都存在可用跳躍路徑。</p>':'<strong>概念示意：</strong>在某些特定的 Native VLAN / trunk 條件下，外層 native VLAN 標籤可能在第一段被移除，留下的內層 VID 會被下游交換器讀取。<ul><li>這不是一般 access port 的預設行為，也不會讓任意網路都可跨 VLAN。</li><li>雙重標籤案例通常描述單向流量；回程和其他交換條件不一定成立。</li><li>防護核心是明確的 access/trunk 邊界、unused native VLAN 與受限 allowed VLAN。</li></ul>';
-      } else {
-        title.textContent='Broadcast Storm：Layer 2 迴圈讓泛洪訊框打轉'; summary.textContent='廣播與未知目的訊框遇到二層迴圈會被重複泛洪；Ethernet Frame 沒有像 IP TTL 那樣自然逐跳遞減的欄位。';
-        svg.innerHTML=`<path class="security-wire ${securityProtected?'safe':'active'}" d="M199 67L360 169M520 67L360 169M199 67H520"/><rect class="security-node core" x="151" y="39" width="96" height="56" rx="12"/><rect class="security-node core" x="472" y="39" width="96" height="56" rx="12"/><rect class="security-node core" x="312" y="143" width="96" height="56" rx="12"/><text x="199" y="65" text-anchor="middle" fill="#d4ecee" font-size="12" font-weight="800">SW-A</text><text x="520" y="65" text-anchor="middle" fill="#d4ecee" font-size="12" font-weight="800">SW-B</text><text x="360" y="169" text-anchor="middle" fill="#d4ecee" font-size="12" font-weight="800">SW-C</text>${securityProtected?'<path d="M332 152l24 30m0-30-24 30" stroke="#be6f53" stroke-width="4"/><rect x="331" y="164" width="58" height="24" rx="6" fill="#fff0e8" stroke="#d49a82"/><text x="360" y="180" text-anchor="middle" fill="#a45742" font-size="10" font-weight="800">STP BLOCK</text>':'<circle cx="270" cy="74" r="6" fill="#d17a50"/><circle cx="430" cy="74" r="6" fill="#d17a50"/><circle cx="360" cy="126" r="6" fill="#d17a50"/>'}<text x="360" y="218" text-anchor="middle" fill="${securityProtected?'#14756c':'#a95c42'}" font-size="10" font-weight="800">${securityProtected?'STP/RSTP 讓冗餘埠待命，維持無迴圈轉送樹':'迴圈中廣播 / unknown unicast 可能不斷複製'}</text>`;
-        copy.innerHTML=securityProtected?'<strong>STP / RSTP 的角色：</strong>偵測冗餘 Layer 2 路徑，選出無迴圈的轉送拓樸，讓一部分備援埠待命；有效鏈路失效時，生成樹可重新計算。<ul><li>Storm Control 可限制特定埠上的風暴流量，但不能替代修正迴圈根因。</li><li>檢查 STP 狀態、拓樸變更、MAC flapping 與介面 counters。</li></ul>':'<strong>發生什麼事：</strong>SW 間形成實體迴圈後，廣播、未知單播與部分多播訊框會沿迴圈反覆泛洪，消耗鏈路頻寬與設備 CPU，VLAN 內端點也可能被大量重複訊框淹沒。<ul><li>STP / RSTP 會把冗餘資料路徑置於待命／阻擋狀態，以避免轉送迴圈。</li><li>沒有 L2 TTL 讓這些 Frame 自然消失；快速定位迴圈比單純提高頻寬更重要。</li></ul>';
-      }
-      document.getElementById('security-toggle-label').textContent=securityProtected?'目前顯示防護後狀態':'切換到加固後的設定';
-      document.getElementById('security-toggle').textContent=securityProtected?'重播未防護示意':'啟用防護示意';
-      svg.setAttribute('aria-label',`${title.textContent}，${securityProtected?'防護後':'示意中'}`);
-    }
-    document.querySelectorAll('[data-security]').forEach(b=>b.addEventListener('click',()=>{securityTopic=b.dataset.security;securityProtected=false;document.querySelectorAll('[data-security]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawSecurity();}));
-    document.getElementById('security-toggle').addEventListener('click',()=>{securityProtected=!securityProtected;drawSecurity();});drawSecurity();
-
-    // MQTT path walk, QoS exchange, and per-layer packet inspector.
-    let mqttStep=0, mqttQos=1, mqttTimer=null, mqttPlaying=false, mqttLayer='mqtt';
-    const mqttEvents=[
-      '1 / 6 · 感測器應用程式建立 PUBLISH：topic 為 plant/line-2/temperature，payload 為 26.4 °C。',
-      '2 / 6 · 感測器送出未標記 Ethernet Frame；SW 的 access 埠依設定把它歸入 VLAN 30。',
-      '3 / 6 · SW 到 Router 的 802.1Q Trunk 帶上 VID 30；Frame 仍只在這個 L2 網段內使用。',
-      '4 / 6 · Router 查目的 IP 203.0.113.20 的路由，移除舊 L2 標頭，對下一跳建立新 Frame；TTL 會遞減。',
-      '5 / 6 · Broker 終止 TCP/TLS 並解密，再依 MQTT Topic 與訂閱狀態處理 PUBLISH。',
-      '6 / 6 · Broker 對每個匹配訂閱者建立獨立下行交付；每一段連線可使用自己的 QoS 與確認流程。'
-    ];
-    function drawMqtt(){
-      const xs=[75,235,395,555,690], labels=['Sensor','Switch','Router','MQTT Broker','Dashboard'], subs=['192.168.30.22','Access / VLAN 30','Next-hop / WAN','203.0.113.20:8883','Subscriber'];let s='';
-      for(let i=0;i<4;i++)s+=`<path class="mqtt-wire ${(mqttStep>=i+1)?'active':''}" d="M${xs[i]+38} 101H${xs[i+1]-38}"/>`;
-      xs.forEach((x,i)=>{const core=i===1||i===2||i===3;s+=`<rect class="mqtt-node ${core?'core':''}" x="${x-47}" y="73" width="94" height="56" rx="11"/><text class="mqtt-label" x="${x}" y="96" text-anchor="middle" fill="${core?'#d4ecee':''}">${labels[i]}</text><text class="mqtt-small" x="${x}" y="113" text-anchor="middle" fill="${core?'#a8c6cc':''}">${subs[i]}</text>`;});
-      s+=`<text x="315" y="67" text-anchor="middle" fill="#a86a16" font-size="9" font-weight="800">802.1Q · VID 30</text><text x="471" y="67" text-anchor="middle" fill="#617b8b" font-size="9">TCP/TLS · encrypted on path</text>`;
-      const pos=xs[Math.min(4,Math.max(0,mqttStep-1))]; if(mqttStep>0&&mqttStep<6)s+=`<circle cx="${pos}" cy="151" r="7" fill="#e3a247" stroke="#fff" stroke-width="2"/><text x="${pos}" y="175" text-anchor="middle" fill="#6f8290" font-size="9">PUBLISH</text>`;
-      if(mqttStep===5)s+=`<path d="M603 149H650" stroke="#17887c" stroke-width="3" stroke-dasharray="7 5"/><text x="626" y="170" text-anchor="middle" fill="#17796f" font-size="9">Broker → subscriber · QoS ${mqttQos}</text>`;
-      document.getElementById('mqtt-diagram').innerHTML=s;document.getElementById('mqtt-diagram').setAttribute('aria-label',mqttEvents[mqttStep]);
-      document.getElementById('mqtt-step-label').textContent=`步驟 ${mqttStep+1} / ${mqttEvents.length}`;document.getElementById('mqtt-status').textContent=mqttEvents[mqttStep];
-      document.getElementById('mqtt-prev').disabled=mqttStep===0;document.getElementById('mqtt-next').disabled=mqttStep===mqttEvents.length-1;
-      drawQos();drawStack();
-    }
-    function drawQos(){
-      const trace=document.getElementById('qos-trace');let rows;
-      if(mqttQos===0)rows=[['Client → Broker','PUBLISH · QoS 0'],['Broker → Client','No MQTT acknowledgement / no retry'],['Delivery meaning','At most once · may arrive once or not at all']];
-      else if(mqttQos===1)rows=[['Client → Broker','PUBLISH · QoS 1'],['Broker → Client','PUBACK'],['Delivery meaning','At least once · receiver may see a duplicate']];
-      else rows=[['Client → Broker','PUBLISH · QoS 2'],['Broker → Client','PUBREC'],['Client → Broker','PUBREL'],['Broker → Client','PUBCOMP'],['Delivery meaning','Exactly once for this MQTT delivery exchange · extra round trips']];
-      trace.innerHTML=rows.map((r,i)=>`<div class="qos-row ${mqttStep>=4&&i<2?'active':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
-    }
-    const stackDetails={
-      mqtt:()=>`MQTT PUBLISH\nTopic: plant/line-2/temperature\nQoS: ${mqttQos}${mqttQos?'\nPacket Identifier: 0x0042':''}\nPayload: 26.4 °C`,
-      tls:()=>`TLS Application Data\nMQTT bytes are encrypted in transit\nSwitches and routers forward by outer headers; they do not read the Topic`,
-      tcp:()=>`TCP segment\nSource port: 51734 → destination port: 8883\nSequence / ACK numbers provide ordered reliable byte stream\nTCP retransmission is separate from MQTT QoS`,
-      ip:()=>`IPv4 packet\nSource: 192.168.30.22 → destination: 203.0.113.20\nRouter consults its routing table; TTL decreases at each router`,
-      l2:()=>mqttStep===2?`802.1Q trunk frame\nSource MAC: SW1 → destination: Router LAN\nTPID 0x8100 · VID 30\nThis tag preserves the VLAN across the switch uplink`:`Ethernet frame on current link\nSource MAC → local next-hop MAC\nAccess link is untagged; after routing, the next link gets a new L2 header`,
-      phy:()=>`Physical signal\nCopper Ethernet voltage transitions / fiber light pulses\nThe modem or transceiver maps bits to the link's signaling method\nEach medium has its own capacity and error conditions`
-    };
-    function drawStack(){document.querySelectorAll('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layer===mqttLayer)));document.getElementById('stack-detail').textContent=stackDetails[mqttLayer]();}
-    document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{mqttLayer=b.dataset.layer;drawStack();}));
-    document.querySelectorAll('[data-qos]').forEach(b=>b.addEventListener('click',()=>{mqttQos=Number(b.dataset.qos);document.querySelectorAll('[data-qos]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawMqtt();}));
-    document.getElementById('mqtt-prev').addEventListener('click',()=>{mqttStep=Math.max(0,mqttStep-1);drawMqtt();});
-    document.getElementById('mqtt-next').addEventListener('click',()=>{mqttStep=Math.min(mqttEvents.length-1,mqttStep+1);drawMqtt();});
-    document.getElementById('mqtt-auto').addEventListener('click',()=>{clearTimeout(mqttTimer);mqttPlaying=!mqttPlaying;const btn=document.getElementById('mqtt-auto');btn.textContent=mqttPlaying?'暫停播放':'自動播放';const tick=()=>{if(!mqttPlaying||mqttStep>=mqttEvents.length-1){mqttPlaying=false;btn.textContent='自動播放';return;}mqttTimer=setTimeout(()=>{mqttStep++;drawMqtt();tick();},1100);};if(mqttPlaying){mqttStep=0;drawMqtt();tick();}});
-    drawMqtt();
-
-    // Performance sandbox: the numbers are labeled as an idealized first-pass model, not a TCP throughput formula.
-    let perfTransport='udp';
-    const sample=document.getElementById('perf-packets');
-    sample.innerHTML=Array.from({length:100},(_,i)=>`<span data-packet="${i}" aria-hidden="true"></span>`).join('');
-    function updatePerformance(){
-      const cap=Number(document.getElementById('perf-capacity').value), load=Number(document.getElementById('perf-load').value), rtt=Number(document.getElementById('perf-rtt').value), loss=Number(document.getElementById('perf-loss').value);
-      document.getElementById('perf-capacity-out').textContent=`${cap} Mbps`;document.getElementById('perf-load-out').textContent=`${load} Mbps`;document.getElementById('perf-rtt-out').textContent=`${rtt} ms`;document.getElementById('perf-loss-out').textContent=`${loss}%`;
-      const upper=Math.min(cap,load), firstPass=upper*(1-loss/100), bdp=cap*rtt/8000;
-      document.getElementById('metric-capacity').textContent=`${cap} Mbps`;document.getElementById('metric-ceiling').textContent=`${upper.toFixed(1)} Mbps`;document.getElementById('metric-rtt').textContent=`${rtt} ms`;document.getElementById('metric-bdp').textContent=`${bdp.toFixed(2)} MB`;
-      const scale=Math.max(cap,load);document.getElementById('capacity-bar').style.width=`${Math.max(1,cap/scale*100)}%`;document.getElementById('capacity-value').textContent=`${cap} Mbps`;document.getElementById('goodput-bar').style.width=`${Math.max(0,firstPass/scale*100)}%`;document.getElementById('goodput-value').textContent=`${firstPass.toFixed(1)} Mbps`;
-      const lossCount=Math.round(loss);const gap=lossCount?Math.floor(100/lossCount):101;
-      sample.querySelectorAll('span').forEach((span,i)=>{const lost=lossCount>0&&(i+1)%gap===0;span.classList.toggle('lost',lost);});
-      if(perfTransport==='udp')document.getElementById('perf-note').textContent='UDP-like first-pass 估算：遺失的 datagram 不由 UDP 重傳；應用程式可能自行補救。忽略標頭、排隊與 burst 細節。';
-      else document.getElementById('perf-note').textContent='TCP 模式：掉包會觸發可靠傳輸的重傳與 congestion-control 反應；這個簡化模型只顯示第一輪，不能預測真實 TCP throughput。';
-      document.getElementById('perf-explanation').textContent=load>cap?`發送負載 ${load} Mbps 高於瓶頸 ${cap} Mbps：佇列可能持續成長，帶來 queueing delay，緩衝耗盡時也可能丟包。第一輪有效資料粗估 ${firstPass.toFixed(1)} Mbps。`:`Throughput 是接收端在時間區間內收到的資料率；Goodput 是其中對應用程式有用的資料率。第一輪簡化估算 ${firstPass.toFixed(1)} Mbps（扣除 ${loss}% 樣本遺失，不含標頭）。`;
-    }
-    ['perf-capacity','perf-load','perf-rtt','perf-loss'].forEach(id=>document.getElementById(id).addEventListener('input',updatePerformance));
-    document.querySelectorAll('[data-transport]').forEach(b=>b.addEventListener('click',()=>{perfTransport=b.dataset.transport;document.querySelectorAll('[data-transport]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updatePerformance();}));
-    document.getElementById('perf-send').addEventListener('click',()=>{sample.querySelectorAll('span').forEach((x,i)=>{x.classList.remove('sent');void x.offsetWidth;x.classList.add('sent');});const loss=Number(document.getElementById('perf-loss').value);document.getElementById('perf-note').textContent=`測試樣本：100 個封包中約 ${Math.round(loss)} 個在第一輪遺失。${perfTransport==='tcp'?'TCP 將嘗試重傳；實際完成時間還會受 RTT 與 congestion window 影響。':'UDP 不保證這些遺失 datagram 會補回。'}`;});
-    updatePerformance();
-
-    const evidenceExamples={
-      switch:{console:'Switch · Gi1/0/24 · 5-minute window\nNegotiated: 1 Gbps / full-duplex\nInput rate: 84 Mbps   Output rate: 940 Mbps\nCRC / input errors: 0 / 0\nOutput drops: 482  (counter increasing)',interpretation:'出口負載接近 1 Gbps 且 output drops 持續增加，可能是 egress queue 壅塞／oversubscription；先看計數器是否在同一時間窗增加，再核對 QoS 與上游 offered load。Full-duplex 且無 collision 時，不應把它當 CSMA/CD 碰撞問題。'},
-      ap:{console:'Access Point · 5 GHz radio · sample window\nChannel utilization: 82%\nClient RSSI: -71 dBm\nTx retries: 18%\nAssociated clients: 31',interpretation:'Channel utilization 高代表 airtime 忙碌；弱 RSSI、干擾、競爭節點與重試都會拉低實際 throughput。即使顯示很高的連線速率，Wi-Fi 的共享 airtime 仍可能是瓶頸。'},
-      modem:{console:'Modem / WAN · illustrative telemetry\nAccess link: 100 Mbps down / 20 Mbps up\nGateway RTT: 2 ms · loss: 0%\nRemote RTT: 86 ms · loss: 3%\nUncorrectable codewords: +802 / 10 min',interpretation:'對閘道器穩定、遠端才出現 RTT／loss，問題可能在更遠的路徑；若 modem 的 uncorrectable errors 持續上升，則需一併檢查接入媒介、訊號品質與業者線路。不要只憑單一快照判定故障。'}
-    };
-    function drawEvidence(key){const item=evidenceExamples[key];document.getElementById('evidence-console').textContent=item.console;document.getElementById('evidence-interpretation').textContent=item.interpretation;document.querySelectorAll('[data-evidence]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.evidence===key)));}
-    document.querySelectorAll('[data-evidence]').forEach(b=>b.addEventListener('click',()=>drawEvidence(b.dataset.evidence)));drawEvidence('switch');
-
-    // Five-question review spanning switching, Ethernet, VLANs, MQTT, and performance.
-    const reviewQuestions=[
-      {q:'在早期共享媒介、半雙工乙太網路中，兩站同時傳送時由什麼機制偵測碰撞並退避？',opts:['CSMA/CD','802.1Q Trunk','MQTT QoS 1'],answer:0,why:'CSMA/CD 用於傳統半雙工共享 Ethernet；正常全雙工交換式鏈路不使用它。'},
-      {q:'一條 Switch-to-Switch Trunk 要同時運送 VLAN 10 和 VLAN 20，通常靠什麼保留 VLAN 身分？',opts:['每個封包都改成不同 IP','802.1Q VLAN Tag','Hub 自動辨認 VLAN'],answer:1,why:'802.1Q 標籤把 VLAN ID 加入 Trunk 上的 Frame；終端 Access 埠通常承載單一 VLAN。'},
-      {q:'整則訊息必須先完整抵達中間節點，該節點才開始轉送，這是哪一種交換？',opts:['電路交換','訊息交換','封包交換'],answer:1,why:'訊息交換以整則訊息為單位逐節點儲存再轉送；封包交換則能逐包轉送。'},
-      {q:'MQTT QoS 1 的 PUBLISH，接收端通常以哪個控制封包回覆？',opts:['PUBACK','PUBCOMP','沒有回覆'],answer:0,why:'QoS 1 是至少一次交付，以 PUBACK 確認；可能出現重複交付。'},
-      {q:'已知鏈路容量 100 Mbps、RTT 80 ms，BDP 約代表什麼？',opts:['理論上需要在途的資料量，約 1 MB','路由器可連接的 VLAN 數','每秒遺失的封包數'],answer:0,why:'BDP = Bandwidth × RTT；100 Mbps × 0.08 秒 = 8 Mbit ≈ 1 MB。'},
-      {q:'同一 VLAN 中出現交換迴圈，廣播訊框反覆泛洪。哪個機制會建立無迴圈轉送拓樸？',opts:['STP / RSTP','CSMA/CD','MQTT Broker'],answer:0,why:'STP/RSTP 將冗餘路徑置於待命，避免 Layer 2 轉送迴圈與 Broadcast Storm。'},
-      {q:'要降低雙重標籤 VLAN hopping 的風險，哪一組設定方向較好？',opts:['讓用戶埠動態協商為 Trunk','明確設定 Access 埠、限制 trunk allowed VLAN、使用未承載用戶流量的 Native VLAN','把所有 VLAN 都放進同一個子網'],answer:1,why:'明確 access/trunk 邊界並限制允許 VLAN，降低非信任端點利用 native VLAN / trunk 條件跨越分段的機會。'}
-    ];
-    let quizIndex=0, quizScore=0, quizAnswered=false, quizDone=false;
-    function renderQuiz(){
-      const box=document.getElementById('quiz-options'), feedback=document.getElementById('quiz-feedback'), next=document.getElementById('quiz-next');
-      box.innerHTML='';quizAnswered=false;next.hidden=true;
-      if(quizDone){document.getElementById('quiz-count').textContent='練習完成';document.getElementById('quiz-score').textContent=`得分 ${quizScore} / ${reviewQuestions.length}`;document.getElementById('quiz-step').textContent='重點回顧';document.getElementById('quiz-question').textContent=`你答對 ${quizScore} / ${reviewQuestions.length} 題。可以重新練習，或回到對應章節再看一次動畫。`;feedback.textContent='每題解析都已顯示在作答後。';feedback.className='quiz-feedback';next.textContent='重新練習';next.hidden=false;return;}
-      const item=reviewQuestions[quizIndex];document.getElementById('quiz-count').textContent=`第 ${quizIndex+1} / ${reviewQuestions.length} 題`;document.getElementById('quiz-score').textContent=`得分 ${quizScore}`;document.getElementById('quiz-step').textContent='情境題・選一個答案';document.getElementById('quiz-question').textContent=item.q;feedback.textContent='選一個答案後會顯示解析。';feedback.className='quiz-feedback';
-      item.opts.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.className='quiz-option';b.innerHTML=`<span class="option-key">${String.fromCharCode(65+i)}</span><span>${label}</span>`;b.addEventListener('click',()=>{if(quizAnswered)return;quizAnswered=true;const good=i===item.answer;if(good)quizScore++;b.classList.add(good?'correct':'wrong');if(!good)box.children[item.answer].classList.add('correct');[...box.children].forEach(x=>x.disabled=true);feedback.textContent=`${good?'答對了。':'再看一次：'}${item.why}`;feedback.className=`quiz-feedback ${good?'good':'bad'}`;document.getElementById('quiz-score').textContent=`得分 ${quizScore}`;next.textContent=quizIndex===reviewQuestions.length-1?'看結果':'下一題';next.hidden=false;});box.appendChild(b);});
-    }
-    document.getElementById('quiz-next').addEventListener('click',()=>{if(quizDone){quizIndex=0;quizScore=0;quizDone=false;}else if(quizIndex<reviewQuestions.length-1){quizIndex++;}else{quizDone=true;}renderQuiz();});renderQuiz();
-  </script>
-</body>
+    </footer>
+    <script src="data.js" defer></script>
+    <script src="app.js" defer></script>
+  </body>
 </html>
