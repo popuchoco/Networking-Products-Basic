@@ -1,0 +1,127 @@
+/* Packet Flow: compact Wireshark-inspired capture table with explicit teaching-trace labeling. */
+.packet-monitor {
+  margin-top: 18px;
+  overflow: hidden;
+  border: 1px solid #c7d4dc;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.monitor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.monitor-head .kicker {
+  color: var(--muted);
+  font: 10px/1.5 var(--mono);
+}
+.monitor-head h4 {
+  margin: 3px 0 0;
+  color: var(--ink);
+  font-size: 16px;
+}
+.capture-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border: 1px solid #b5d6d1;
+  border-radius: 999px;
+  background: var(--teal-pale);
+  color: var(--teal);
+  font: 10px/1.2 var(--mono);
+  white-space: nowrap;
+}
+.capture-status > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #319a70;
+  box-shadow: 0 0 0 3px rgba(49, 154, 112, 0.14);
+}
+.packet-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.packet-table {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+  color: var(--ink);
+  font: 11px/1.45 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.packet-table th {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-inset);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+.packet-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.packet-table tbody tr:nth-child(even) {
+  background: var(--surface-muted);
+}
+.packet-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.packet-table tbody tr.is-current {
+  background: #fff2da;
+  box-shadow: inset 3px 0 #dc9a36;
+}
+.packet-table td:first-child,
+.packet-table th:first-child {
+  width: 92px;
+}
+.packet-table td:nth-child(2),
+.packet-table td:nth-child(3) {
+  min-width: 146px;
+  white-space: nowrap;
+}
+.packet-table td:nth-child(4),
+.packet-table th:nth-child(4) {
+  width: 94px;
+}
+.packet-table td:nth-child(6),
+.packet-table th:nth-child(6) {
+  width: 72px;
+  text-align: right;
+}
+.packet-protocol {
+  display: inline-flex;
+  padding: 2px 5px;
+  border: 1px solid #b9d3dc;
+  border-radius: 4px;
+  background: var(--blue-pale);
+  color: var(--blue-strong);
+  font-size: 10px;
+}
+.packet-protocol[data-protocol="ARP"] {
+  border-color: #e7c68d;
+  background: var(--amber-pale);
+  color: #8b5a16;
+}
+.packet-protocol[data-protocol="TLSv1.3"] {
+  border-color: #b5d6d1;
+  background: var(--teal-pale);
+  color: #246f69;
+}
+.packet-note {
+  margin: 0;
+  padding: 11px 15px 13px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}

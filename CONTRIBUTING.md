@@ -1,39 +1,40 @@
 # 貢獻指南
 
-這是免建置的靜態教材，不需要 npm、framework 或第三方套件。修改請維持繁體中文、鍵盤可操作與桌機／手機版面完整。
+本專案是以原生 HTML、CSS 與 ES Modules 製作的靜態教材，執行時不載入第三方套件，也不需要打包。請先閱讀 [`ARCHITECTURE.md`](ARCHITECTURE.md)，再依下列流程修改。
 
-## 檔案分工
+## 本機工作流程
 
-- `index.html`：章節與語意化內容；互動元件須有可辨識標籤與適當 ARIA 狀態。
-- `styles.css`：共用 token、元件樣式、淺色／深色主題與響應式規則。
-- `data.js`：可被 UI 消費的設備、拓樸、封包、案例與題庫資料。
-- `app.js`：互動狀態、SVG 產生、DOM 更新與動畫時間軸。
+需求環境：Node.js 20 以上。
 
-## 修改教材時
-
-1. 把協定的「封裝格式、尋址欄位、轉送決策、觀測點」分清楚；不要把 Frame、Packet、Segment 或 Application Data 混為一談。
-2. 註明示意數值、合成封包、版本差異及不能由單一 counters 推斷的事項。
-3. Frame Relay 教材示意中，請保留 DLCI 的本地識別意義、PVC 狀態與 LMI、FECN／BECN 的方向差別，以及 DE 與重傳的差異。
-4. 新的 DOM 內容以 `createElement`／`textContent` 建立；SVG 請集中在獨立 render function，資料來源限於專案固定資料。
-5. 動畫使用可取消時間軸；切換案例或手動操作後，不應讓舊動畫覆寫新狀態。
-6. 外部來源請補入 README 或頁面參考區。第三方素材若非本專案授權範圍，請明確標示其來源與授權。
-
-## 修改後檢查
-
-```powershell
-node --check app.js
-node --check data.js
-git diff --check
+```sh
+npm run dev
+npm run check
+npm test
 ```
 
-以本機伺服器預覽後，至少檢查 375 px、768 px、1024 px 與寬螢幕：
+提交前確認 `git diff --check` 通過，並在瀏覽器實際走過受影響章節。互動或樣式有改動時，檢查桌機、375 px 行動版、淺色／深色模式、鍵盤操作與 reduced-motion 狀態。
 
-- 桌機設備操作台呈現設備清單、插圖畫布與說明面板三區。
-- Frame Relay PVC 選擇、Frame 傳送、FECN 壅塞狀態與 DE 標記互動一致。
-- MQTT Packet Flow 表格更新目前階段，且清楚標示為合成教學 trace。
-- 行動版導覽可展開／關閉；選單、主題切換與互動控制可用鍵盤操作。
-- 淺色、深色與 `prefers-reduced-motion` 均可閱讀；不出現非預期水平頁面溢位。
+## 模組責任
+
+- `index.html`：章節語意結構、頁面 metadata 與導覽順序；不放互動邏輯。
+- `src/js/main.js`：應用程式組裝與啟動順序。
+- `src/js/core.js`：跨章節共用原語；新章節專用邏輯不要回填到這裡。
+- `src/js/features/<chapter>.js`：該章節的狀態、事件與呈現；只匯入所需資料及共用函式。
+- `src/data/<domain>.js`：純教材資料，不讀取 DOM、不存放互動狀態。
+- `src/css/`：樣式依基礎系統、工作台、封包流程、Frame Relay、主題覆寫分層；更新連結時保留既有 cascade 次序。
+- `tests/`：資料形狀、跨章節連結、資產引用與新規則的自動檢查。
+
+## 教材與資料約定
+
+1. 清楚區分 Frame、Packet、Segment、Application Data 與協定層次，說明設備每一跳能觀察及修改哪些欄位。
+2. 教學 trace、IP、時間、計數器和效能數值要標為合成示例，不暗示真實 pcap、特定設備輸出或業者 SLA。
+3. Frame Relay 內容保留 DLCI 的本地識別語義，以及 PVC／LMI、FECN／BECN、DE 的方向和用途差異。
+4. 新的內容資料放在對應 `src/data/` 網域模組，維持穩定欄位名稱；新增資料後補上 `tests/data.test.js` 覆蓋。
+5. DOM 文字以 `textContent` 建立；SVG 產生集中在 feature 的 render 函式，避免將使用者可控字串插入 markup。
+6. 動畫使用 `createTimeline()` 可取消時間軸；切換案例或手動控制後，不得讓舊動畫覆寫目前狀態。
+7. 新增章節時同步更新導覽、README 學習路徑、架構文件和 anchor 測試。
+8. 外部來源補入 README 或頁面參考區；第三方素材須確認授權與署名條件。
 
 ## 授權
 
-本專案自編教材內容以 CC BY-SA 4.0 分享；貢獻者提交前請確認其有權分享貢獻內容，並接受相同授權。署名與授權細節見 [`LICENSE`](LICENSE) 與 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。
+本專案原創教材內容以 CC BY-SA 4.0 分享。貢獻者須確認有權分享所提交的內容，並同意依相同授權分享；細節見 [`LICENSE`](LICENSE)。

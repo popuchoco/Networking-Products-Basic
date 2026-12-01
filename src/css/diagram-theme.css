@@ -1,0 +1,374 @@
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Dark-theme calibration for diagrams and legacy teaching modules. */
+:root[data-theme="dark"] {
+  --surface-chart: #0d1924;
+  --surface-node: #1a2c3b;
+  --surface-selected: #193746;
+  --text-diagram: #d4e1e8;
+  --text-diagram-muted: #a9bdca;
+  --line-diagram: #476171;
+  --relay-cloud-top: #355a70;
+  --relay-cloud-bottom: #203e52;
+}
+:root[data-theme="dark"] .relay-cloud-label {
+  fill: var(--text-diagram);
+}
+:root[data-theme="dark"] .section {
+  padding-block: 40px;
+}
+:root[data-theme="dark"] .section-head {
+  margin-bottom: 20px;
+}
+:root[data-theme="dark"] .section-white {
+  border-color: var(--line);
+  background: #0e1a26;
+}
+:root[data-theme="dark"] .sources {
+  background: #101e2b;
+}
+:root[data-theme="dark"] footer {
+  background: #0b1621;
+  color: var(--muted);
+}
+:root[data-theme="dark"] .footer-inner {
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .footer-inner a {
+  color: var(--blue-strong);
+}
+
+:root[data-theme="dark"] .device-card,
+:root[data-theme="dark"] .topology-panel,
+:root[data-theme="dark"] .vlan-card,
+:root[data-theme="dark"] .route-card,
+:root[data-theme="dark"] .quiz-card,
+:root[data-theme="dark"] .lab-card,
+:root[data-theme="dark"] .csma-surface,
+:root[data-theme="dark"] .security-panel,
+:root[data-theme="dark"] .mqtt-card,
+:root[data-theme="dark"] .stack-card,
+:root[data-theme="dark"] .controls-card,
+:root[data-theme="dark"] .metrics-card,
+:root[data-theme="dark"] .evidence-lab {
+  border-color: var(--line);
+  background: var(--surface);
+}
+:root[data-theme="dark"] .device-card {
+  min-height: 0;
+}
+:root[data-theme="dark"] .device-visual-wrap {
+  align-content: start;
+}
+:root[data-theme="dark"] #device-diagram {
+  min-height: 0;
+}
+:root[data-theme="dark"] .layer-badge {
+  border-color: #3f6678;
+  background: var(--blue-pale);
+  color: var(--blue-strong);
+}
+:root[data-theme="dark"] .device-visual-wrap,
+:root[data-theme="dark"] .switch-diagram,
+:root[data-theme="dark"] .csma-diagram,
+:root[data-theme="dark"] .security-diagram,
+:root[data-theme="dark"] .mqtt-diagram {
+  border-color: var(--line);
+  background: var(--surface-chart);
+}
+:root[data-theme="dark"] #topology-diagram {
+  border-radius: 10px;
+  background: var(--surface-chart);
+}
+
+:root[data-theme="dark"] .diagram-node,
+:root[data-theme="dark"] .topology-node:not(.center):not(.host),
+:root[data-theme="dark"] .route-node,
+:root[data-theme="dark"] .switch-node:not(.core),
+:root[data-theme="dark"] .csma-host,
+:root[data-theme="dark"] .security-node:not(.core),
+:root[data-theme="dark"] .mqtt-node:not(.core) {
+  fill: var(--surface-node);
+  stroke: var(--line-diagram);
+}
+:root[data-theme="dark"] .topology-node.host,
+:root[data-theme="dark"] .vlan-host,
+:root[data-theme="dark"] .csma-host.sending {
+  fill: #193a43;
+  stroke: #4d8990;
+}
+:root[data-theme="dark"] .vlan-host.alt {
+  fill: #3a301f;
+  stroke: #8b6a32;
+}
+:root[data-theme="dark"] .vlan-switch {
+  fill: #173244;
+  stroke: #456577;
+  stroke-width: 1.5;
+}
+:root[data-theme="dark"] .csma-diagram rect[fill="#e5edf1"] {
+  fill: #203848;
+  stroke: #526d7d;
+}
+:root[data-theme="dark"] .csma-diagram text[fill="#476374"],
+:root[data-theme="dark"] .csma-diagram text[fill="#38576a"] {
+  fill: var(--text-diagram);
+}
+:root[data-theme="dark"] .csma-diagram text[fill="#718696"],
+:root[data-theme="dark"] .csma-diagram text[fill="#69808e"] {
+  fill: var(--text-diagram-muted);
+}
+:root[data-theme="dark"] .csma-diagram text[fill="#a04b3c"] {
+  fill: #efa292;
+}
+:root[data-theme="dark"] #vlan-diagram text[fill="#487283"],
+:root[data-theme="dark"] #vlan-diagram text[fill="#647f8e"],
+:root[data-theme="dark"] #vlan-diagram text[fill="#5e7481"] {
+  fill: var(--text-diagram-muted);
+}
+:root[data-theme="dark"] #vlan-diagram text[fill="#8b744d"] {
+  fill: #d6bd86;
+}
+:root[data-theme="dark"] #vlan-diagram text[fill="#0b7482"] {
+  fill: #8ddae3;
+}
+:root[data-theme="dark"] .security-diagram rect[fill="#fff0d7"] {
+  fill: #3a301f;
+  stroke: #89682f;
+}
+:root[data-theme="dark"] .security-diagram rect[fill="#fff0e8"] {
+  fill: #472d2b;
+  stroke: #86564b;
+}
+:root[data-theme="dark"] .security-diagram text[fill="#79541a"] {
+  fill: #f0c87f;
+}
+:root[data-theme="dark"] .security-diagram text[fill="#a95c42"],
+:root[data-theme="dark"] .security-diagram text[fill="#a45742"] {
+  fill: #efa292;
+}
+:root[data-theme="dark"] .security-diagram text[fill="#14756c"] {
+  fill: #85d0bd;
+}
+:root[data-theme="dark"] .route-lan {
+  fill: #132a39;
+  stroke: #3b5869;
+}
+:root[data-theme="dark"] .route-router,
+:root[data-theme="dark"] .switch-node.core,
+:root[data-theme="dark"] .mqtt-node.core {
+  fill: #102638;
+  stroke: #315165;
+}
+:root[data-theme="dark"] .security-node.core {
+  fill: #173746;
+  stroke: #3d6877;
+}
+:root[data-theme="dark"] .diagram-label,
+:root[data-theme="dark"] .topology-label,
+:root[data-theme="dark"] .route-label,
+:root[data-theme="dark"] .switch-label,
+:root[data-theme="dark"] .mqtt-label {
+  fill: var(--text-diagram);
+}
+:root[data-theme="dark"] .diagram-sub,
+:root[data-theme="dark"] .route-small,
+:root[data-theme="dark"] .switch-small,
+:root[data-theme="dark"] .mqtt-small {
+  fill: var(--text-diagram-muted);
+}
+:root[data-theme="dark"] .diagram-note,
+:root[data-theme="dark"] .vlan-tag {
+  fill: #8ddae3;
+}
+:root[data-theme="dark"] .diagram-wire,
+:root[data-theme="dark"] .topology-link,
+:root[data-theme="dark"] .vlan-line,
+:root[data-theme="dark"] .route-line,
+:root[data-theme="dark"] .switch-link,
+:root[data-theme="dark"] .csma-wire,
+:root[data-theme="dark"] .security-wire,
+:root[data-theme="dark"] .mqtt-wire {
+  stroke: var(--line-diagram);
+}
+:root[data-theme="dark"] .diagram-wire.active,
+:root[data-theme="dark"] .topology-link.highlight,
+:root[data-theme="dark"] .vlan-line.sel,
+:root[data-theme="dark"] .route-line.active,
+:root[data-theme="dark"] .switch-link.active,
+:root[data-theme="dark"] .mqtt-wire.active {
+  stroke: #4caeb5;
+}
+
+:root[data-theme="dark"] .mode-switch {
+  background: #0c1823;
+}
+:root[data-theme="dark"] .mode-switch button[aria-pressed="true"],
+:root[data-theme="dark"] .switch-tabs button[aria-pressed="true"],
+:root[data-theme="dark"] .topic-switch button[aria-pressed="true"],
+:root[data-theme="dark"] .qos-switch button[aria-pressed="true"],
+:root[data-theme="dark"] .transport-switch button[aria-pressed="true"],
+:root[data-theme="dark"] .evidence-tabs button[aria-pressed="true"],
+:root[data-theme="dark"] .trunk-steps button[aria-pressed="true"],
+:root[data-theme="dark"] .stack-layer[aria-pressed="true"] {
+  border-color: #3e7886;
+  background: var(--surface-selected);
+  color: #d9f0f2;
+}
+:root[data-theme="dark"] .route-heading select {
+  border-color: var(--line-dark);
+  background: var(--surface-muted);
+  color: var(--ink);
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .topology-actions button,
+:root[data-theme="dark"] .source-link {
+  border-color: var(--line);
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+}
+:root[data-theme="dark"] .topology-actions button:hover,
+:root[data-theme="dark"] .source-link:hover {
+  border-color: #4b8796;
+  background: var(--surface-raised);
+}
+
+:root[data-theme="dark"] .vlan-aside,
+:root[data-theme="dark"] .csma-side,
+:root[data-theme="dark"] .route-aside,
+:root[data-theme="dark"] .frame-inspector,
+:root[data-theme="dark"] .defense-toggle {
+  border-color: var(--line);
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .csma-side p,
+:root[data-theme="dark"] .tag-callout {
+  color: var(--ink-soft);
+}
+:root[data-theme="dark"] .csma-steps li,
+:root[data-theme="dark"] .csma-steps li.current,
+:root[data-theme="dark"] .frame-field,
+:root[data-theme="dark"] .stack-layer,
+:root[data-theme="dark"] .qos-row,
+:root[data-theme="dark"] .path-example {
+  border-color: var(--line);
+  background: var(--surface-inset);
+  color: var(--ink-soft);
+}
+:root[data-theme="dark"] .csma-steps li::before,
+:root[data-theme="dark"] .trunk-steps b {
+  background: #1b3544;
+  color: #c5dce4;
+}
+:root[data-theme="dark"] .three-way article {
+  border-color: var(--line);
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+}
+:root[data-theme="dark"] .qos-row.active {
+  border-color: #3b796e;
+  background: #173a36;
+  color: #b6e4d8;
+}
+:root[data-theme="dark"] .frame-field.tagged {
+  border-color: #795d2e;
+  background: #3b301f;
+  color: #f0c87f;
+}
+:root[data-theme="dark"] .route-aside .fine {
+  border: 1px solid #745528;
+  background: #332a1c;
+  color: #e6cc98;
+}
+:root[data-theme="dark"] .topology-note {
+  border-color: #38665f;
+  background: #173a38;
+  color: #b5e2d8;
+}
+:root[data-theme="dark"] .frame-field small,
+:root[data-theme="dark"] .method-note {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .csma-collision {
+  fill: #472d2b;
+  stroke: #b57462;
+}
+:root[data-theme="dark"] .encap span {
+  background: var(--blue-pale);
+  color: #b9e4ec;
+}
+
+:root[data-theme="dark"] .route-table th,
+:root[data-theme="dark"] .qos-row,
+:root[data-theme="dark"] .stack-layer,
+:root[data-theme="dark"] .metric,
+:root[data-theme="dark"] .rate-track,
+:root[data-theme="dark"] .packet-sample,
+:root[data-theme="dark"] .evidence-tabs button,
+:root[data-theme="dark"] .option-key {
+  border-color: var(--line);
+  background: var(--surface-inset);
+  color: var(--ink-soft);
+}
+:root[data-theme="dark"] .route-table td {
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+:root[data-theme="dark"] .route-table tr.chosen td {
+  background: #193b3a;
+  color: #b8e6dc;
+}
+:root[data-theme="dark"] .stack-layer span,
+:root[data-theme="dark"] .metric span {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .quiz-option.correct {
+  border-color: #3b796e;
+  background: #173a36;
+  color: #b6e4d8;
+}
+:root[data-theme="dark"] .quiz-option.wrong {
+  border-color: #86564b;
+  background: #3b2928;
+  color: #f0b4a7;
+}
+:root[data-theme="dark"] .quiz-feedback.good {
+  color: #83d0bd;
+}
+:root[data-theme="dark"] .quiz-feedback.bad {
+  color: #efa292;
+}
+:root[data-theme="dark"] .path-example strong {
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  :root[data-theme="dark"] .section {
+    padding-block: 32px;
+  }
+}
+
+@media (max-width: 800px) {
+  :root[data-theme="dark"] .device-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+  :root[data-theme="dark"] .device-card-top {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  :root[data-theme="dark"] .device-visual-wrap {
+    grid-column: 1;
+    grid-row: 2;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  :root[data-theme="dark"] .device-detail {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}

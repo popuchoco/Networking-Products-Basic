@@ -1,0 +1,241 @@
+.performance-layout {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 18px;
+  align-items: start;
+}
+.controls-card,
+.metrics-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+.controls-card h3,
+.metrics-card h3 {
+  margin: 0 0 14px;
+  font-size: 19px;
+}
+.range-row {
+  margin: 15px 0;
+}
+.range-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 5px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+.range-label output {
+  color: var(--blue-strong);
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--blue-strong);
+}
+.sample-note {
+  margin: 13px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+.metric {
+  min-height: 96px;
+  padding: 13px;
+  border: 1px solid #e0e9ed;
+  border-radius: 10px;
+  background: #f9fbfc;
+}
+.metric small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+}
+.metric strong {
+  display: block;
+  margin: 6px 0 3px;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.metric span {
+  display: block;
+  color: #718594;
+  font-size: 11px;
+}
+.rate-compare {
+  display: grid;
+  gap: 11px;
+  margin-top: 16px;
+}
+.rate-line {
+  display: grid;
+  grid-template-columns: 95px 1fr 62px;
+  gap: 9px;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.rate-track {
+  height: 13px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e8eef1;
+}
+.rate-fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: #147da3;
+  transition: width 0.25s ease;
+}
+.rate-fill.goodput {
+  background: #16857a;
+}
+.rate-line output {
+  text-align: right;
+  color: var(--ink);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.packet-sample {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(5px, 1fr));
+  gap: 4px;
+  margin-top: 14px;
+  padding: 11px;
+  border: 1px solid #e2eaee;
+  border-radius: 10px;
+  background: #f8fafb;
+}
+.packet-sample span {
+  display: block;
+  height: 8px;
+  border-radius: 3px;
+  background: #42a99b;
+  opacity: 0.8;
+}
+.packet-sample span.lost {
+  background: #ce745e;
+  opacity: 1;
+}
+.packet-sample span.sent {
+  animation: packetFlash 0.48s ease-out;
+}
+@keyframes packetFlash {
+  0% {
+    transform: scaleY(2.1);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+.path-examples {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-top: 15px;
+}
+.path-example {
+  padding: 12px;
+  border-radius: 9px;
+  background: #f0f5f7;
+}
+.path-example strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.path-example span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.evidence-lab {
+  margin-top: 20px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.evidence-head h3 {
+  margin: 6px 0;
+  font-size: 20px;
+}
+.evidence-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.evidence-layout {
+  display: grid;
+  grid-template-columns: 185px 1fr;
+  gap: 15px;
+  margin-top: 16px;
+}
+.evidence-tabs {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+}
+.evidence-tabs button {
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid #d7e2e9;
+  border-radius: 9px;
+  background: #f8fafb;
+  color: var(--ink-soft);
+  text-align: left;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 750;
+}
+.evidence-tabs button[aria-pressed="true"] {
+  border-color: #72b9bf;
+  background: #ebf7f6;
+  color: var(--ink);
+}
+.evidence-console {
+  min-height: 112px;
+  overflow-x: auto;
+  margin: 0;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #d3e8e9;
+  font:
+    12px/1.65 ui-monospace,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+}
+.evidence-interpretation {
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.quiz-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.quiz-card .button {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 7px 13px;
+  font-size: 13px;
+}

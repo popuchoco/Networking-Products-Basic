@@ -1,0 +1,461 @@
+/* Field-console visual system: packet captures, instrument panels, and link-state cues. avoid-ai-design-ignore: SD2. Distinct dark-mode signal colors map to link and traffic states. */
+/* avoid-ai-design-ignore: SD4m. Monospace is limited to literal protocol/CLI readouts, packet fields, and measured counters. */
+:root {
+  color-scheme: light;
+  --ink: #172d3f;
+  --ink-soft: #3d5668;
+  --muted: #607789;
+  --paper: #eaf0f3;
+  --white: #ffffff;
+  --line: #cbd8e0;
+  --line-dark: #9fb1bd;
+  --blue: #1787a8;
+  --blue-strong: #087293;
+  --blue-pale: #e3f0f4;
+  --teal: #267e78;
+  --teal-pale: #e5f2ef;
+  --amber: #a96112;
+  --amber-pale: #fff0d8;
+  --coral: #ab4c3e;
+  --coral-pale: #ffebe6;
+  --navy: #12283a;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #f1f5f7;
+  --surface-inset: #e8eff3;
+  /* avoid-ai-design-ignore: SD4m. Monospace is reserved for literal packet fields, CLI samples, counters, and protocol readouts. */
+  --mono:
+    "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --radius: 12px;
+  --shadow: 0 12px 28px rgba(20, 43, 61, 0.09);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e2ecf2;
+  --ink-soft: #bfd0dc;
+  --muted: #98afbf;
+  --paper: #0b1621;
+  --white: #142332;
+  --line: #31485a;
+  --line-dark: #536a7b;
+  --blue: #58bed5;
+  --blue-strong: #78d3e2;
+  --blue-pale: #193746;
+  --teal: #61c0b7;
+  --teal-pale: #193e3e;
+  --amber: #f0b35c;
+  --amber-pale: #46351f;
+  --coral: #ef9581;
+  --coral-pale: #472b2c;
+  --navy: #0d1b28;
+  --surface: #132332;
+  --surface-raised: #1a2c3b;
+  --surface-muted: #101e2b;
+  --surface-inset: #172a39;
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+}
+
+html {
+  scroll-padding-top: 84px;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+.shell {
+  width: min(1240px, calc(100% - 48px));
+}
+a {
+  color: var(--blue-strong);
+}
+.topbar {
+  height: 68px;
+  border-bottom-color: #264154;
+  background: rgba(14, 34, 50, 0.97);
+  color: #e7f0f4;
+  /* avoid-ai-design-ignore: K3. Translucency layers this sticky header over scrolling content. */
+  backdrop-filter: blur(12px);
+}
+.topbar-inner {
+  position: relative;
+}
+.brand {
+  color: #f0f6f8;
+}
+.brand-mark {
+  border: 1px solid #355b70;
+  border-radius: 8px;
+  background: #17394c;
+  color: #83ded8;
+}
+.brand-copy span {
+  color: #9cb4c2;
+}
+.nav {
+  gap: 2px;
+}
+.nav a,
+.nav .theme-toggle {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #c7d6df;
+  font-size: 13px;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.nav a:hover,
+.nav .theme-toggle:hover {
+  border-color: #345368;
+  background: #1a374c;
+  color: #ffffff;
+}
+.nav a[aria-current="location"] {
+  color: #91e1df;
+}
+.nav .nav-quiz {
+  border-color: #367082;
+  background: #14516a;
+  color: #e5f6f5;
+}
+.nav .nav-quiz:hover {
+  background: #1a6179;
+}
+.nav .theme-toggle {
+  cursor: pointer;
+  font: inherit;
+}
+.nav-toggle {
+  min-height: 44px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #345368;
+  border-radius: 8px;
+  background: #17394c;
+  color: #e7f0f4;
+  cursor: pointer;
+  font-size: 14px;
+}
+.nav-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.hero {
+  padding: 56px 0 46px;
+  border-bottom: 1px solid #223d52;
+  background: #102638;
+  color: #eff5f7;
+}
+.hero::after {
+  border-color: rgba(105, 205, 212, 0.14);
+  box-shadow:
+    0 0 0 52px rgba(105, 205, 212, 0.035),
+    0 0 0 106px rgba(105, 205, 212, 0.025);
+}
+.hero .eyebrow {
+  color: #83d9d8;
+}
+.hero .eyebrow::before {
+  background: #e3a34f;
+}
+.hero h1 {
+  color: #f1f6f8;
+}
+.hero-copy {
+  color: #bfd0d9;
+}
+.hero-note {
+  color: #9fb5c3;
+}
+.hero-board {
+  border-color: #345064;
+  background: #142c3e;
+  box-shadow: 0 18px 44px rgba(2, 12, 20, 0.24);
+}
+.board-head {
+  border-color: #2a455a;
+}
+.board-head strong {
+  color: #e5eef2;
+}
+.board-head span {
+  color: #9db4c2;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.button {
+  border-radius: 8px;
+}
+.button-primary {
+  background: #0a7292;
+  color: #f2fbfc;
+}
+.button-primary:hover {
+  background: #0c83a3;
+}
+:root[data-theme="dark"] .button-secondary {
+  border-color: var(--line);
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+}
+:root[data-theme="dark"] .button-secondary:hover {
+  border-color: var(--blue);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.section-white {
+  background: var(--surface-muted);
+}
+.section-head .kicker,
+.kicker {
+  font-family: var(--mono);
+  letter-spacing: 0.01em;
+}
+.section-head h2 {
+  letter-spacing: -0.025em;
+}
+.device-card,
+.topology-panel,
+.lab-card,
+.vlan-card,
+.route-card,
+.security-panel,
+.mqtt-card,
+.stack-card,
+.controls-card,
+.metrics-card,
+.evidence-lab,
+.quiz-card,
+.frame-inspector {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.device-card {
+  border-radius: 14px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(250px, 0.85fr);
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+.device-card-top {
+  grid-column: 1 / -1;
+  border-bottom: 1px solid var(--line);
+}
+.device-card-top h3 {
+  letter-spacing: -0.025em;
+}
+.device-list {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+}
+.device-tab {
+  min-height: 58px;
+  padding: 9px 10px;
+  border-color: var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    transform 150ms ease;
+}
+.device-tab:hover {
+  transform: translateY(-1px);
+  border-color: #83b6c4;
+  background: var(--surface-raised);
+}
+.device-tab[aria-selected="true"] {
+  border-color: #318fa4;
+  background: var(--blue-pale);
+}
+.device-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-muted);
+  color: var(--blue-strong);
+}
+.device-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.device-tab strong {
+  color: var(--ink);
+}
+.device-tab small {
+  color: var(--muted);
+}
+.device-visual-wrap {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+  margin: 0;
+  padding: 8px;
+  overflow: hidden;
+  border: 0;
+  border-right: 1px solid #294256;
+  border-radius: 0;
+  background: #0d2030;
+}
+#device-diagram {
+  width: 100%;
+  height: auto;
+  min-height: 230px;
+}
+.diagram-controls {
+  grid-column: 1 / -1;
+  gap: 12px;
+  padding: 10px 8px 4px;
+}
+.flow-status {
+  color: #a9c0cd;
+  font: 11px/1.5 var(--mono);
+}
+.device-detail {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-content: start;
+  padding: 14px;
+}
+.detail-main,
+.detail-side {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-muted);
+}
+.detail-main h4,
+.detail-side h4 {
+  margin-bottom: 7px;
+  font-size: 13px;
+}
+.detail-main p,
+.detail-side p {
+  margin-bottom: 10px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.detail-side {
+  border-left: 1px solid var(--line);
+  background: var(--surface-inset);
+}
+.device-detail .board-caption {
+  gap: 6px;
+}
+.tag {
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.compare-strip {
+  gap: 10px;
+}
+.compare-item {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-raised);
+}
+.note-bar {
+  border-color: #b7d3da;
+  background: #e1f0f2;
+}
+.topology-tabs {
+  gap: 8px;
+}
+.topology-tab,
+.switch-tabs button,
+.qos-switch button,
+.transport-switch button,
+.mode-switch button {
+  min-height: 44px;
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.topology-tab {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+.topology-tab[aria-selected="true"] {
+  border-color: #318fa4;
+  background: var(--blue-pale);
+  color: var(--blue-strong);
+}
+.topology-panel,
+.lab-card,
+.mqtt-card,
+.stack-card,
+.controls-card,
+.metrics-card,
+.quiz-card {
+  border-radius: 11px;
+}
+.topology-label,
+.switch-label,
+.switch-small,
+.route-small {
+  font-family: var(--mono);
+}
+.lab-card-head h3 {
+  letter-spacing: -0.015em;
+}
+.lab-status,
+.mqtt-status,
+.sample-note {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.mini-terminal,
+.config-sample,
+.stack-detail,
+.evidence-console {
+  font-family: var(--mono);
+}
+.range-row output,
+.metric strong,
+.rate-line output {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.metric {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+.source-link {
+  border-color: var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.source-link strong {
+  color: var(--blue-strong);
+}
+.footer-inner {
+  gap: 16px;
+  font-size: 12px;
+}
+.footer-inner > span:first-child {
+  max-width: 760px;
+}

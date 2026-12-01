@@ -1,0 +1,179 @@
+/* Dark-theme surface mapping for the original teaching modules. */
+:root[data-theme="dark"] body {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .section-white {
+  background: #0f1b27;
+}
+:root[data-theme="dark"] .hero {
+  background: #102638;
+}
+:root[data-theme="dark"] .hero-board {
+  background: #142c3e;
+  border-color: #345064;
+}
+:root[data-theme="dark"] .mini-network .node {
+  fill: var(--surface-node);
+  stroke: var(--line-diagram);
+}
+:root[data-theme="dark"] .mini-network .core {
+  fill: #173746;
+  stroke: #3d6877;
+}
+:root[data-theme="dark"] .mini-network .cloud {
+  fill: #1a3445;
+  stroke: #527084;
+}
+:root[data-theme="dark"] .mini-network text[fill="#385164"] {
+  fill: var(--text-diagram);
+}
+:root[data-theme="dark"] .mini-network text[fill="#6c8190"] {
+  fill: var(--text-diagram-muted);
+}
+:root[data-theme="dark"] .board-head {
+  border-color: #2a455a;
+}
+:root[data-theme="dark"] .topology-fact + .topology-fact,
+:root[data-theme="dark"] .detail-side {
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .topology-tab,
+:root[data-theme="dark"] .trunk-steps button,
+:root[data-theme="dark"] .switch-tabs button,
+:root[data-theme="dark"] .qos-switch button,
+:root[data-theme="dark"] .transport-switch button,
+:root[data-theme="dark"] .mode-switch button,
+:root[data-theme="dark"] .evidence-tabs button,
+:root[data-theme="dark"] .quiz-option,
+:root[data-theme="dark"] .device-tab,
+:root[data-theme="dark"] .relay-controls button {
+  border-color: var(--line);
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+}
+:root[data-theme="dark"] .topology-tab[aria-selected="true"],
+:root[data-theme="dark"] .device-tab[aria-selected="true"] {
+  border-color: #4b9caf;
+  background: #183746;
+  color: #8ddae3;
+}
+:root[data-theme="dark"] .device-card-top,
+:root[data-theme="dark"] .topology-panel-top,
+:root[data-theme="dark"] .topology-fact,
+:root[data-theme="dark"] .metric,
+:root[data-theme="dark"] .principle,
+:root[data-theme="dark"] .compare-item,
+:root[data-theme="dark"] .trunk-steps button,
+:root[data-theme="dark"] .vlan-aside,
+:root[data-theme="dark"] .route-aside,
+:root[data-theme="dark"] .source-link,
+:root[data-theme="dark"] .detail-main,
+:root[data-theme="dark"] .detail-side,
+:root[data-theme="dark"] .relay-inspector,
+:root[data-theme="dark"] .relay-facts article {
+  border-color: var(--line);
+  background: var(--surface-muted);
+}
+:root[data-theme="dark"] .note-bar {
+  border-color: #345761;
+  background: #17343b;
+  color: var(--ink);
+}
+:root[data-theme="dark"] .tag {
+  border-color: #3e5b6d;
+  background: #1c3545;
+  color: #c2d9e2;
+}
+:root[data-theme="dark"] .tag.teal {
+  border-color: #38665f;
+  background: #173a38;
+  color: #9cddd2;
+}
+:root[data-theme="dark"] .tag.amber {
+  border-color: #745528;
+  background: #3e321e;
+  color: #f3c579;
+}
+:root[data-theme="dark"] .config-sample,
+:root[data-theme="dark"] .stack-detail {
+  border-color: var(--line);
+  background: #0b1722;
+  color: #d1e0e8;
+}
+:root[data-theme="dark"] .mini-terminal {
+  background: #0b1722;
+  color: #d1e0e8;
+}
+:root[data-theme="dark"] .packet-monitor {
+  border-color: var(--line);
+  background: var(--surface);
+}
+:root[data-theme="dark"] .packet-table tbody tr.is-current {
+  background: #44351f;
+  box-shadow: inset 3px 0 #e1a346;
+}
+:root[data-theme="dark"] .packet-protocol {
+  border-color: #3f6878;
+  background: #193746;
+  color: #8bd6e3;
+}
+:root[data-theme="dark"] .packet-protocol[data-protocol="ARP"] {
+  border-color: #765a2b;
+  background: #46351f;
+  color: #f0c276;
+}
+:root[data-theme="dark"] .packet-protocol[data-protocol="TLSv1.3"] {
+  border-color: #3b685e;
+  background: #193e3e;
+  color: #a3ddd0;
+}
+:root[data-theme="dark"] .capture-status {
+  border-color: #3b685e;
+  background: #173938;
+  color: #a3ddd0;
+}
+:root[data-theme="dark"] .relay-cloud {
+  fill: url(#relay-cloud-gradient);
+  stroke: #527084;
+}
+:root[data-theme="dark"] .relay-frame-field {
+  border-color: var(--line);
+  background: var(--surface-muted);
+}
+:root[data-theme="dark"] .relay-frame-field.is-highlight {
+  border-color: #8b682c;
+  background: #44351f;
+}
+:root[data-theme="dark"] .relay-warning {
+  border-color: #8b682c;
+  background: #3b301f;
+  color: #dfc99e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --ink: #e2ecf2;
+    --ink-soft: #bfd0dc;
+    --muted: #98afbf;
+    --paper: #0b1621;
+    --white: #142332;
+    --line: #31485a;
+    --line-dark: #536a7b;
+    --blue: #58bed5;
+    --blue-strong: #78d3e2;
+    --blue-pale: #193746;
+    --teal: #61c0b7;
+    --teal-pale: #193e3e;
+    --amber: #f0b35c;
+    --amber-pale: #46351f;
+    --coral: #ef9581;
+    --coral-pale: #472b2c;
+    --navy: #0d1b28;
+    --surface: #132332;
+    --surface-raised: #1a2c3b;
+    --surface-muted: #101e2b;
+    --surface-inset: #172a39;
+  }
+}

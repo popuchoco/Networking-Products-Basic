@@ -29,21 +29,32 @@
 
 ## 本機預覽
 
-本專案是免建置的靜態網站，不需要 npm、框架或第三方套件。於專案根目錄執行：
+網站執行時不需要框架、建置步驟或第三方套件。開發檢查工具使用 Node.js 20 以上版本；於專案根目錄執行：
 
-```powershell
-py -3 -m http.server 8080
+```sh
+npm run dev
 ```
 
-再用瀏覽器開啟 <http://127.0.0.1:8080/>。也可直接開啟 `index.html`；使用本機伺服器能更貼近實際網站載入方式。
+再用瀏覽器開啟 <http://127.0.0.1:8080/>。提交前執行：
+
+```sh
+npm run check
+npm test
+```
+
+不想使用 npm 時，也可直接以任何支援原生 ES Modules 的靜態伺服器提供專案目錄。
 
 ## 專案內容與檔案
 
-- `index.html`：章節內容、導覽與語意化互動元件。
-- `styles.css`：共用視覺系統、響應式版面與基礎主題樣式。
-- `field-console.css`：設備操作台、封包流程表、Frame Relay 欄位檢視與主題細節。
-- `data.js`：設備、拓樸、封包、案例與題庫資料。
-- `app.js`：互動狀態、SVG 繪圖、DOM 更新與可取消的動畫時間軸。
+- `index.html`：靜態頁面結構、SEO metadata、章節導覽及語意化互動元件。
+- `src/js/main.js`：網站啟動入口；按學習路徑順序掛載功能模組。
+- `src/js/core.js`：跨章節共用的 DOM、SVG、主題、導覽與動畫原語。
+- `src/js/features/`：設備、拓樸、交換、CSMA/CD、VLAN、Layer 2 風險、Frame Relay、MQTT、效能及測驗等獨立功能。
+- `src/data/`：按網路領域拆分的唯讀教材資料；每個互動模組只載入自己所需的資料。
+- `src/css/`：基礎視覺系統與設備工作台、封包流程、Frame Relay、主題覆寫等樣式模組；依 HTML 載入順序維持 cascade。
+- `scripts/`：免第三方依賴的本機預覽伺服器與全模組語法檢查。
+- `tests/`：教材資料完整性、跨域參照與頁面資產路徑檢查。
+- `ARCHITECTURE.md`：模組邊界、資料約定與擴充方式。
 - `CONTRIBUTING.md`：教材校訂、實作與本機檢查流程。
 - `LICENSE`：CC BY-SA 4.0 授權條文。
 

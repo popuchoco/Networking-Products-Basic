@@ -1,0 +1,336 @@
+@media (max-width: 640px) {
+  html {
+    scroll-padding-top: 70px;
+  }
+  .shell {
+    width: min(100% - 30px, 1240px);
+  }
+  .topbar {
+    height: 61px;
+  }
+  .topbar-inner {
+    gap: 10px;
+  }
+  .brand-copy span {
+    display: none;
+  }
+  .nav {
+    top: calc(100% + 6px);
+  }
+  .hero {
+    padding: 43px 0 34px;
+  }
+  .hero-board {
+    padding: 14px;
+  }
+  .mini-network {
+    margin-top: 8px;
+  }
+  .device-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .device-tab {
+    min-width: 0;
+    min-height: 60px;
+  }
+  .device-tab small {
+    display: none;
+  }
+  .device-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .device-card-top,
+  .device-visual-wrap,
+  .device-detail {
+    grid-column: 1;
+  }
+  .device-card-top {
+    grid-row: 1;
+    padding: 17px 16px 13px;
+  }
+  .device-visual-wrap {
+    grid-row: 2;
+    border-right: 0;
+    border-bottom: 1px solid #294256;
+    padding: 3px;
+  }
+  #device-diagram {
+    min-height: 0;
+  }
+  .device-detail {
+    grid-row: 3;
+    padding: 12px;
+  }
+  .diagram-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .flow-status {
+    min-height: 34px;
+  }
+  .topology-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .topology-tab {
+    min-height: 44px;
+    justify-content: space-between;
+  }
+  .frame-relay-layout {
+    grid-template-columns: 1fr;
+  }
+  .relay-circuit-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .relay-inspector {
+    grid-column: 1;
+  }
+  .relay-inspector dl {
+    grid-template-columns: 84px 1fr;
+  }
+  .relay-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .relay-frame-fields {
+    grid-template-columns: 1fr 2fr;
+  }
+  .relay-frame-card {
+    padding: 12px;
+  }
+  .relay-canvas {
+    padding: 12px 8px;
+  }
+  .relay-diagram .relay-node-label {
+    font-size: 13px;
+  }
+  .relay-diagram .relay-node-sub {
+    font-size: 10px;
+  }
+  .relay-diagram .relay-dlci-label {
+    font-size: 11px;
+  }
+  .relay-diagram .relay-cloud-label {
+    font-size: 12px;
+  }
+  .relay-frame-field {
+    min-width: 0;
+    padding: 7px;
+  }
+  .relay-address-value {
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: 7px;
+    font-size: 9px;
+  }
+  .relay-address-inspector {
+    padding: 9px;
+  }
+  .relay-address-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .relay-bit-index,
+  .relay-address-octet {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 4px;
+  }
+  .relay-bit-index {
+    width: 420px;
+    grid-template-columns: 52px repeat(8, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .relay-address-octet {
+    width: 420px;
+  }
+  .relay-bit-field,
+  .relay-static-bit {
+    min-height: 44px;
+  }
+  .relay-bit-field small {
+    font-size: 6px;
+  }
+  .relay-controls button {
+    min-height: 44px;
+  }
+  .relay-frame-field:nth-child(3) {
+    grid-column: span 2;
+  }
+  .relay-frame-field:nth-child(4),
+  .relay-frame-field:nth-child(5) {
+    min-height: 52px;
+  }
+  .monitor-head {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 12px;
+  }
+  .packet-table {
+    min-width: 760px;
+  }
+  .packet-note {
+    padding-inline: 12px;
+  }
+  .source-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.relay-dlci-label {
+  fill: #81510f;
+  font: 700 9px/1 var(--mono);
+}
+.relay-dlci-label.remote-label {
+  fill: #296b78;
+}
+.relay-switch {
+  fill: #153b50;
+  stroke: #6d98a8;
+  stroke-width: 1;
+}
+.relay-switch-link {
+  stroke: #2b6275;
+  stroke-width: 2;
+}
+.relay-router-shadow {
+  fill: rgba(20, 43, 61, 0.2);
+  filter: blur(2px);
+}
+.relay-router-top {
+  fill: #71bec6;
+  stroke: #a1e1df;
+  stroke-width: 1;
+}
+.relay-router-left {
+  fill: #28657a;
+  stroke: #4c8d9c;
+  stroke-width: 1;
+}
+.relay-router-right {
+  fill: #19465c;
+  stroke: #376f84;
+  stroke-width: 1;
+}
+.relay-router-detail {
+  fill: none;
+  stroke: #c1e5e4;
+  stroke-width: 1.2;
+}
+.relay-led {
+  fill: #86e4a9;
+}
+.relay-fecn-chip {
+  fill: #fff0d8;
+  stroke: #d59a3f;
+  stroke-width: 1;
+}
+.relay-de-chip {
+  fill: #e4f0f3;
+  stroke: #77a9b6;
+  stroke-width: 1;
+}
+.relay-fecn-text {
+  fill: #754e18;
+  font: 700 8px var(--mono);
+}
+.relay-cloud {
+  fill: url(#relay-cloud-gradient);
+  filter: drop-shadow(0 5px 5px rgba(4, 20, 30, 0.2));
+}
+.relay-cloud-shadow {
+  fill: rgba(4, 20, 30, 0.18);
+  filter: blur(4px);
+}
+.relay-platform-top {
+  fill: #dcebf0;
+  stroke: #a5bdc8;
+  stroke-width: 1.4;
+}
+.relay-platform-left {
+  fill: #9dbbc8;
+  stroke: #6e94a5;
+  stroke-width: 1.2;
+}
+.relay-platform-right {
+  fill: #7d9eae;
+  stroke: #5e8497;
+  stroke-width: 1.2;
+}
+.relay-pop-shadow {
+  fill: rgba(9, 32, 45, 0.24);
+  filter: blur(2px);
+}
+.relay-pop-top {
+  fill: #79c5cd;
+  stroke: #b5e4e2;
+  stroke-width: 1;
+}
+.relay-pop-left {
+  fill: #28647b;
+  stroke: #4e8b9c;
+  stroke-width: 1;
+}
+.relay-pop-right {
+  fill: #174357;
+  stroke: #3e7184;
+  stroke-width: 1;
+}
+.relay-pop-ports {
+  fill: none;
+  stroke: #b1dadd;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.relay-pop-led {
+  fill: #8ce7a9;
+  stroke: #d9ffe2;
+  stroke-width: 0.6;
+}
+.relay-router.is-active .relay-router-top {
+  stroke: #ffd17e;
+  stroke-width: 2.2;
+}
+.relay-router.is-active .relay-router-top {
+  stroke: #ffd17e;
+  stroke-width: 2.2;
+}
+:root[data-theme="dark"] {
+  --relay-cloud-top: #dcebf0;
+  --relay-cloud-bottom: #c6dbe2;
+}
+:root:not([data-theme="dark"]) {
+  --relay-cloud-top: #eaf3f6;
+  --relay-cloud-bottom: #d5e5eb;
+}
+:root[data-theme="dark"] .relay-dlci-label {
+  fill: #f0c16c;
+}
+:root[data-theme="dark"] .relay-dlci-label.remote-label {
+  fill: #92d5dd;
+}
+:root[data-theme="dark"] .relay-fecn-chip {
+  fill: #46351f;
+  stroke: #8a682d;
+}
+:root[data-theme="dark"] .relay-de-chip {
+  fill: #193746;
+  stroke: #4b7786;
+}
+:root[data-theme="dark"] .relay-fecn-text {
+  fill: #f0c87f;
+}
+
+@media (max-width: 640px) {
+  .evidence-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+  .evidence-tabs button {
+    min-width: 0;
+    flex: initial;
+  }
+}

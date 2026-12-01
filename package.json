@@ -1,0 +1,16 @@
+{
+  "name": "network-field-guide",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "繁體中文網路基礎互動教材：從設備到逐跳封包分析。",
+  "license": "CC-BY-SA-4.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test"
+  }
+}

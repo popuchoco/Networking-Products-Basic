@@ -8,10 +8,31 @@
       name="description"
       content="從設備、Frame Relay、CSMA/CD、802.1Q Trunk、VLAN Hopping、Broadcast Storm 到 MQTT 與網路效能，透過互動案例看懂資料怎麼傳。"
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:title" content="網路設備互動圖鑑｜網路現場手冊" />
+    <meta
+      property="og:description"
+      content="從設備與拓樸開始，逐步追蹤交換、VLAN、Routing、MQTT 封裝與效能診斷。"
+    />
     <title>網路設備互動圖鑑｜網路現場手冊</title>
-    <link rel="stylesheet" href="styles.css?v=20261201-dark-audit8" />
-    <link rel="stylesheet" href="field-console.css?v=20261201-dark-audit8" />
-    <!-- avoid-ai-design-ignore: K7. The shared :focus-visible indicator is defined in styles.css. -->
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="src/css/tokens-shell.css" />
+    <link rel="stylesheet" href="src/css/devices-topologies.css" />
+    <link rel="stylesheet" href="src/css/vlan-routing.css" />
+    <link rel="stylesheet" href="src/css/learning-checks.css" />
+    <link rel="stylesheet" href="src/css/protocol-labs.css" />
+    <link rel="stylesheet" href="src/css/performance.css" />
+    <link rel="stylesheet" href="src/css/responsive.css" />
+    <link rel="stylesheet" href="src/css/field-console.css" />
+    <link rel="stylesheet" href="src/css/device-workbench.css" />
+    <link rel="stylesheet" href="src/css/packet-flow.css" />
+    <link rel="stylesheet" href="src/css/frame-relay.css" />
+    <link rel="stylesheet" href="src/css/theme-colors.css" />
+    <link rel="stylesheet" href="src/css/responsive-tablet.css" />
+    <link rel="stylesheet" href="src/css/responsive-mobile.css" />
+    <link rel="stylesheet" href="src/css/diagram-theme.css" />
+    <!-- avoid-ai-design-ignore: K7. The shared :focus-visible indicator is defined in src/css/tokens-shell.css. -->
   </head>
   <body>
     <header class="topbar">
@@ -1594,7 +1615,6 @@ interface Gi1/0/24
         ><span>適合初學者與 CCNA 入門複習｜<a href="#top">回到頁首</a></span>
       </div>
     </footer>
-    <script src="data.js" defer></script>
-    <script src="app.js" defer></script>
+    <script type="module" src="src/js/main.js"></script>
   </body>
 </html>
