@@ -1,6 +1,6 @@
 # 貢獻指南
 
-本專案是以原生 HTML、CSS 與 ES Modules 製作的靜態教材，執行時不載入第三方套件，也不需要打包。請先閱讀 [`ARCHITECTURE.md`](ARCHITECTURE.md)，再依下列流程修改。
+本專案是以原生 HTML、CSS 與 ES Modules 製作的靜態教材，執行時不載入第三方套件，也不需要打包。請先閱讀 [`ARCHITECTURE.md`](ARCHITECTURE.md)、[`DESIGN.md`](DESIGN.md) 和 [`terminology.md`](terminology.md)，再依下列流程修改。
 
 ## 本機工作流程
 
@@ -14,15 +14,17 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-提交前確認 `git diff --check` 通過。互動邏輯要補 Playwright 測試；`npm run test:e2e` 會啟動本機伺服器並驗證章節操作、Frame Relay 欄位與 PVC 切換、動畫取消及 MQTT 步進。互動或樣式有改動時，仍檢查桌機、375 px 行動版、淺色／深色模式、鍵盤操作與 reduced-motion 狀態。
+提交前確認 `git diff --check` 通過。互動邏輯要補 Playwright 測試；`npm run test:e2e` 會啟動本機伺服器並驗證章節操作、Frame Relay 欄位與 PVC 切換、動畫取消、MQTT 步進及專業名詞表搜尋與索引。互動或樣式有改動時，仍檢查桌機、375 px 行動版、淺色／深色模式、鍵盤操作與 reduced-motion 狀態。
 
 ## 模組責任
 
 - `index.html`：章節語意結構、頁面 metadata 與導覽順序；不放互動邏輯。
+- `glossary.html`：名詞查詢與頁面索引的語意結構，不放互動邏輯。
 - `src/js/main.js`：應用程式組裝與啟動順序。
 - `src/js/core.js`：跨章節共用原語；新章節專用邏輯不要回填到這裡。
 - `src/js/required-elements.js`：feature 啟動前檢查必要 DOM contract，缺少時顯示明確診斷。
 - `src/js/features/<chapter>.js`：該章節的狀態、事件與呈現；只匯入所需資料及共用函式。
+- `src/js/pages/glossary.js`：獨立名詞表頁面互動；搜尋與頁面索引呈現使用純 DOM API。
 - `src/data/<domain>.js`：純教材資料，不讀取 DOM、不存放互動狀態。
 - `src/css/`：樣式依基礎系統、工作台、封包流程、Frame Relay、主題覆寫分層；更新連結時保留既有 cascade 次序。
 - `tests/`：資料形狀、DOM guard、跨章節連結及資產引用的自動檢查。
@@ -30,7 +32,7 @@ npm run test:e2e
 
 ## 教材與資料約定
 
-1. 清楚區分 Frame、Packet、Segment、Application Data 與協定層次，說明設備每一跳能觀察及修改哪些欄位。
+1. 清楚區分 Frame、Packet、Segment、Application Data 與協定層次，說明設備每一跳能觀察及修改哪些欄位；用語遵守 [`terminology.md`](terminology.md)。
 2. 教學 trace、IP、時間、計數器和效能數值要標為合成示例，不暗示真實 pcap、特定設備輸出或業者 SLA。
 3. Frame Relay 內容保留 DLCI 的本地識別語義，以及 PVC／LMI、FECN／BECN、DE 的方向和用途差異。
 4. 新的內容資料放在對應 `src/data/` 網域模組，維持穩定欄位名稱；新增資料後補上 `tests/data.test.js` 覆蓋。

@@ -131,6 +131,14 @@ a {
 .nav .theme-toggle {
   cursor: pointer;
   font: inherit;
+  border-color: #7893a3;
+  background: #27485b;
+  color: #f2f7fa;
+}
+.nav .theme-toggle:hover {
+  border-color: #a4c4d2;
+  background: #35566b;
+  color: #ffffff;
 }
 .nav-toggle {
   min-height: 44px;

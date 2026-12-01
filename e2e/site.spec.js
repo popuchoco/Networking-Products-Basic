@@ -59,3 +59,42 @@ test("MQTT packet walk advances and highlights rows for the current step", async
   await expect(page.locator("#mqtt-status")).toContainText("未標記 Ethernet Frame");
   await expect(page.locator("#mqtt-packet-rows tr.is-current")).toHaveCount(2);
 });
+
+test("glossary search, category filters, and page index navigate correctly", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  await page.goto("/glossary.html");
+  await expect(page.getByRole("heading", { name: "專業名詞表", level: 1 })).toBeVisible();
+  await expect(page.locator("#glossary-total")).not.toHaveText("—");
+  await expect(page.locator("#page-index-groups .page-index-link")).toHaveCount(11);
+
+  await page.getByLabel("搜尋名詞").fill("VLAN Hopping");
+  await expect(page.locator("#glossary-result-count")).toContainText("顯示 1 /");
+  await expect(page.locator("#term-vlan-hopping")).toBeVisible();
+
+  await page.locator("#glossary-clear").click();
+  await page.getByRole("button", { name: /效能與診斷/ }).click();
+  await page.getByLabel("搜尋名詞").fill("掉包");
+  await expect(page.locator("#term-packet-loss")).toBeVisible();
+  await expect(page.locator("#term-bandwidth")).toHaveCount(0);
+
+  await page.getByRole("link", { name: /Routing 路由/ }).click();
+  await expect(page).toHaveURL(/index\.html#routing$/);
+  expect(pageErrors).toEqual([]);
+});
+
+test("glossary supports dark mode and stays within a 375 px viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/glossary.html");
+  const navToggle = page.locator("#nav-toggle");
+  await navToggle.click();
+  await expect(navToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#primary-nav")).toBeVisible();
+  await page.locator("#theme-toggle").click();
+
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("#term-hub")).toBeVisible();
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(pageWidth).toBeLessThanOrEqual(375);
+});

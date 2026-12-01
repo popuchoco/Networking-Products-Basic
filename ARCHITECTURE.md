@@ -31,9 +31,16 @@ index.html
     ├── src/js/required-elements.js
     ├── src/js/features/*.js
     └── src/data/*.js
+
+glossary.html
+├── src/css/glossary.css
+├── src/js/glossary-page.js
+├── src/js/core.js
+└── src/js/pages/glossary.js
+    └── src/data/glossary.js
 ```
 
-CSS `<link>` 順序是既有 cascade 的一部分，新增模組時不可任意重排。基礎教材樣式依全域／章節／元件／響應式切分；field-console 的設備、packet-flow、Frame Relay、主題、斷點和示意圖樣式則依序載入。`main.js` 是唯一頁面啟動入口，負責以學習順序呼叫各 `init*()`；feature 不在 import 時自行啟動，方便檢查與維護。
+CSS `<link>` 順序是既有 cascade 的一部分，新增模組時不可任意重排。基礎教材樣式依全域／章節／元件／響應式切分；field-console 的設備、packet-flow、Frame Relay、主題、斷點和示意圖樣式則依序載入。主教材由 `main.js` 組裝；名詞表使用獨立的 `glossary-page.js` 入口共用主題和導覽，不載入主教材互動模組。
 
 ## 功能模組
 
@@ -48,17 +55,18 @@ CSS `<link>` 順序是既有 cascade 的一部分，新增模組時不可任意�
 | `features/mqtt.js` | MQTT 事件、封裝層次及教學 packet flow |
 | `features/performance.js`、`evidence.js` | 效能實驗與設備觀測案例 |
 | `features/review.js` | 跨章節情境測驗 |
+| `pages/glossary.js` | 名詞搜尋、主題篩選、詞條呈現及學習路徑頁面索引 |
 
 ## 資料正規化
 
-每個資料模組只負責一個相對穩定的教材領域：`devices`、`topologies`、`routes`、`switching`、`frame-relay`、`mqtt-events`、`mqtt-packets`、`evidence` 和 `review`。資料只存描述、欄位、情境和案例，不存 DOM 節點、動畫進度或選擇狀態；所有記錄以 `deepFreeze()` 遞迴凍結。
+每個資料模組只負責一個相對穩定的教材領域：`devices`、`topologies`、`routes`、`switching`、`frame-relay`、`mqtt-events`、`mqtt-packets`、`evidence`、`review` 和 `glossary`。資料只存描述、欄位、情境和案例，不存 DOM 節點、動畫進度或選擇狀態。名詞表資料集中定義詞條和主教材索引，透過穩定 ID 及章節錨點連結，不在 HTML 重複維護定義。
 
 `src/data/index.js` 提供集中匯出以供測試和跨領域工具使用；生產 feature 應直接匯入單一網域模組，避免載入不相關資料。共用或跨章節記錄請以穩定 `id` 連結，不複製同一筆事實到多處。合成 packet trace 與設備 counters 的示例性質須保持明確。
 
 ## 自動化測試
 
 - `npm test`：使用 Node 內建 runner 驗證資料約束、DOM guard 與靜態資產連結。
-- `npm run test:e2e`：使用 Playwright Chromium 驗證設備切換、Frame Relay 欄位與 PVC、動畫取消及 MQTT packet walk。首次執行前安裝瀏覽器：`npx playwright install chromium`。
+- `npm run test:e2e`：使用 Playwright Chromium 驗證設備切換、Frame Relay 欄位與 PVC、動畫取消、MQTT packet walk，以及名詞表搜尋／分類／章節導覽。首次執行前安裝瀏覽器：`npx playwright install chromium`。
 - `npm run check`：對應用、測試與設定檔執行 JavaScript 語法檢查。
 
 Playwright 為開發期測試依賴；正式靜態網站仍只載入原生 HTML、CSS 與 ES Modules。

@@ -18,6 +18,8 @@ test("domain exports are normalized, immutable, and internally consistent", () =
     reviewQuestions,
     mqttPacketRows,
     frameRelayCircuits,
+    glossaryTerms,
+    siteIndex,
   } = NETWORK_DATA;
 
   unique(devices);
@@ -31,6 +33,8 @@ test("domain exports are normalized, immutable, and internally consistent", () =
   assert.ok(Object.keys(evidenceExamples).length > 0 && reviewQuestions.length > 0);
   assert.ok(reviewQuestions.every((item) => item.answer >= 0 && item.answer < item.opts.length));
   assert.ok(Object.isFrozen(devices) && Object.isFrozen(devices[0].flow));
+  assert.ok(Object.isFrozen(glossaryTerms) && Object.isFrozen(glossaryTerms[0].aliases));
+  assert.ok(Object.isFrozen(siteIndex) && Object.isFrozen(siteIndex[0]));
 });
 
 test("packet-flow steps reference an existing MQTT event", () => {

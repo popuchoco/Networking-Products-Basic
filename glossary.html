@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#12283a" />
+    <meta
+      name="description"
+      content="網路現場手冊的專業名詞表：搜尋設備、拓樸、交換、VLAN、Routing、Frame Relay、MQTT 與網路效能概念，並直接前往主教材章節。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:title" content="專業名詞表｜網路現場手冊" />
+    <meta
+      property="og:description"
+      content="按主題搜尋網路術語、閱讀精簡說明，並由頁面索引回到互動教材。"
+    />
+    <title>專業名詞表｜網路現場手冊</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="src/css/tokens-shell.css" />
+    <link rel="stylesheet" href="src/css/devices-topologies.css" />
+    <link rel="stylesheet" href="src/css/vlan-routing.css" />
+    <link rel="stylesheet" href="src/css/learning-checks.css" />
+    <link rel="stylesheet" href="src/css/protocol-labs.css" />
+    <link rel="stylesheet" href="src/css/performance.css" />
+    <link rel="stylesheet" href="src/css/responsive.css" />
+    <link rel="stylesheet" href="src/css/field-console.css" />
+    <link rel="stylesheet" href="src/css/device-workbench.css" />
+    <link rel="stylesheet" href="src/css/packet-flow.css" />
+    <link rel="stylesheet" href="src/css/frame-relay.css" />
+    <link rel="stylesheet" href="src/css/theme-colors.css" />
+    <link rel="stylesheet" href="src/css/responsive-tablet.css" />
+    <link rel="stylesheet" href="src/css/responsive-mobile.css" />
+    <link rel="stylesheet" href="src/css/diagram-theme.css" />
+    <link rel="stylesheet" href="src/css/glossary.css" />
+    <!-- avoid-ai-design-ignore: K7. The shared :focus-visible indicator is defined in src/css/tokens-shell.css. -->
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="brand" href="index.html#top" aria-label="回到網路現場手冊首頁">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+              <circle cx="5" cy="5" r="1.8" fill="currentColor" />
+              <circle cx="19" cy="5" r="1.8" fill="currentColor" />
+              <circle cx="5" cy="19" r="1.8" fill="currentColor" />
+              <circle cx="19" cy="19" r="1.8" fill="currentColor" />
+              <path
+                d="M10.5 10.5 6.4 6.4m7.1 4.1 4.1-4.1m-7.1 7.1-4.1 4.1m7.1-4.1 4.1 4.1"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>網路現場手冊</strong><span>NETWORK FIELD GUIDE</span>
+          </span>
+        </a>
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="開啟章節導覽"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M4 7h16M4 12h16M4 17h16"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span>導覽</span>
+        </button>
+        <nav class="nav glossary-nav" id="primary-nav" aria-label="主要導覽">
+          <a href="index.html#devices">設備</a>
+          <a href="index.html#topologies">拓樸</a>
+          <a href="index.html#switching">交換</a>
+          <a href="index.html#vlan">VLAN</a>
+          <a href="index.html#routing">Routing</a>
+          <a href="index.html#mqtt">MQTT</a>
+          <a href="#terms">名詞索引</a>
+          <a href="#page-index">頁面索引</a>
+          <a href="#top" aria-current="page">專業名詞表</a>
+          <button
+            class="theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-pressed="false"
+          >
+            深色模式
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="glossary-main">
+      <section class="glossary-intro shell" aria-labelledby="glossary-title">
+        <div class="glossary-intro-copy">
+          <p class="glossary-eyebrow">網路基礎・參照工具</p>
+          <h1 id="glossary-title">專業名詞表</h1>
+          <p>
+            先用自己的話掌握定義，再從對應章節看設備和封包實際怎麼運作。名詞依主題整理，也能直接搜尋中英文名稱或解釋內容。
+          </p>
+          <div class="glossary-intro-actions">
+            <a class="button glossary-button-primary" href="#terms">搜尋名詞</a>
+            <a class="button glossary-button-secondary" href="#page-index">瀏覽教材頁面</a>
+          </div>
+        </div>
+        <div class="glossary-intro-record" aria-label="名詞表內容統計">
+          <span>本頁名詞</span>
+          <strong id="glossary-total">—</strong>
+          <span>個網路與協定概念</span>
+          <a href="#page-index">依學習路徑開啟頁面索引</a>
+        </div>
+      </section>
+
+      <section class="glossary-section shell" id="terms" aria-labelledby="terms-title">
+        <div class="glossary-section-head">
+          <div>
+            <p class="glossary-overline">找詞・看解釋・回到案例</p>
+            <h2 id="terms-title">查找名詞</h2>
+            <p>搜尋英文縮寫、中文名稱、別稱或解釋中的關鍵字。</p>
+          </div>
+          <a class="glossary-text-link" href="#page-index">不知道從哪開始？看頁面索引</a>
+        </div>
+
+        <div class="glossary-search-panel">
+          <label for="glossary-search">搜尋名詞</label>
+          <div class="glossary-search-row">
+            <input
+              id="glossary-search"
+              type="search"
+              autocomplete="off"
+              aria-describedby="glossary-search-help"
+              placeholder="例如：802.1Q、DLCI、掉包、吞吐量"
+            />
+            <button class="glossary-clear" id="glossary-clear" type="button">清除</button>
+          </div>
+          <p id="glossary-search-help">按主題篩選與文字搜尋可以同時使用。</p>
+          <div class="glossary-categories" id="glossary-categories" aria-label="依主題篩選名詞"></div>
+          <p class="glossary-result-count" id="glossary-result-count" role="status" aria-live="polite">
+            名詞索引載入中…
+          </p>
+        </div>
+
+        <div class="glossary-layout">
+          <div class="glossary-results-wrap">
+            <div class="glossary-entries" id="glossary-terms" aria-label="名詞解釋"></div>
+            <p class="glossary-empty" id="glossary-empty" hidden>
+              找不到符合條件的名詞。試試縮短關鍵字，或切換到「全部主題」。
+            </p>
+          </div>
+          <aside class="glossary-reading-note" aria-labelledby="reading-note-title">
+            <h3 id="reading-note-title">怎麼使用名詞表</h3>
+            <ol>
+              <li>先讀定義，想一想它屬於哪一層、由哪個設備處理。</li>
+              <li>點選「查看相關章節」，在互動案例中觀察欄位或轉送行為。</li>
+              <li>區分名詞的層級與範圍，例如 Frame 對比 Packet、Throughput 對比 Goodput。</li>
+            </ol>
+            <a href="index.html#top">回到主教材首頁</a>
+          </aside>
+        </div>
+      </section>
+
+      <section class="glossary-section glossary-page-index-section" id="page-index" aria-labelledby="page-index-title">
+        <div class="shell">
+          <div class="glossary-section-head">
+            <div>
+              <p class="glossary-overline">主教材・學習地圖</p>
+              <h2 id="page-index-title">頁面索引</h2>
+              <p>依序建立網路地圖、追蹤資料封裝，再用設備線索練習診斷。</p>
+            </div>
+            <a class="glossary-text-link" href="index.html#top">回到主教材</a>
+          </div>
+          <div class="page-index-groups" id="page-index-groups"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="shell footer-inner">
+        <span>
+          網路現場手冊／專業名詞表。除另有標示外採
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>｜署名：P.Choco / popuchoco
+        </span>
+        <span><a href="index.html#top">回到主教材</a>｜<a href="#top">回到頁首</a></span>
+      </div>
+    </footer>
+    <script type="module" src="src/js/glossary-page.js"></script>
+  </body>
+</html>
