@@ -1,4 +1,4 @@
-/* Field-console visual system: packet captures, instrument panels, and link-state cues. */
+/* Field-console visual system: packet captures, instrument panels, and link-state cues. avoid-ai-design-ignore: SD2. Distinct dark-mode signal colors map to link and traffic states. */
 :root {
   color-scheme: light;
   --ink: #172d3f;
@@ -22,6 +22,7 @@
   --surface-raised: #ffffff;
   --surface-muted: #f1f5f7;
   --surface-inset: #e8eff3;
+  /* Monospace is reserved for literal packet fields, CLI samples, counters, and protocol readouts. */
   --mono:
     "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --radius: 12px;
@@ -67,19 +68,13 @@ body {
 a {
   color: var(--blue-strong);
 }
-button:focus-visible,
-a:focus-visible,
-.packet-table-wrap:focus-visible {
-  outline: 3px solid #f1ad55;
-  outline-offset: 3px;
-}
-
 .topbar {
   height: 68px;
   border-bottom-color: #264154;
   background: rgba(14, 34, 50, 0.97);
   color: #e7f0f4;
-  backdrop-filter: blur(16px);
+  /* avoid-ai-design-ignore: K3. Translucency layers this sticky header over scrolling content. */
+  backdrop-filter: blur(12px);
 }
 .topbar-inner {
   position: relative;
@@ -101,7 +96,7 @@ a:focus-visible,
 }
 .nav a,
 .nav .theme-toggle {
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -175,9 +170,6 @@ a:focus-visible,
 .hero h1 {
   color: #f1f6f8;
 }
-.hero h1 span {
-  color: #81dadd;
-}
 .hero-copy {
   color: #bfd0d9;
 }
@@ -210,14 +202,15 @@ a:focus-visible,
 .button-primary:hover {
   background: #0c83a3;
 }
-.button-secondary {
-  border-color: #7d96a6;
-  background: rgba(235, 245, 248, 0.08);
-  color: #e5eef2;
+:root[data-theme="dark"] .button-secondary {
+  border-color: var(--line);
+  background: var(--surface-muted);
+  color: var(--ink-soft);
 }
-.button-secondary:hover {
-  border-color: #74cbd1;
-  background: rgba(235, 245, 248, 0.15);
+:root[data-theme="dark"] .button-secondary:hover {
+  border-color: var(--blue);
+  background: var(--surface-raised);
+  color: var(--ink);
 }
 
 .section-white {
@@ -246,10 +239,10 @@ a:focus-visible,
 .frame-inspector {
   border-color: var(--line);
   background: var(--surface);
-  box-shadow: var(--shadow);
   color: var(--ink);
 }
 .device-card {
+  border-radius: 14px;
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(250px, 0.85fr);
@@ -287,7 +280,6 @@ a:focus-visible,
 .device-tab[aria-selected="true"] {
   border-color: #318fa4;
   background: var(--blue-pale);
-  box-shadow: inset 3px 0 #1787a8;
 }
 .device-icon {
   width: 32px;
@@ -323,7 +315,7 @@ a:focus-visible,
   border-radius: 0;
   background: #0d2030;
 }
-.device-visual-wrap svg {
+#device-diagram {
   width: 100%;
   height: auto;
   min-height: 230px;
@@ -395,7 +387,7 @@ a:focus-visible,
 .qos-switch button,
 .transport-switch button,
 .mode-switch button {
-  min-height: 42px;
+  min-height: 44px;
   border-radius: 7px;
   font-family: var(--mono);
   font-size: 12px;
@@ -910,7 +902,7 @@ a:focus-visible,
   border-top: 1px solid var(--line);
 }
 .relay-controls button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 11px;
   border: 1px solid var(--line-dark);
   border-radius: 7px;
@@ -1181,7 +1173,8 @@ a:focus-visible,
 .relay-warning {
   margin-top: 12px;
   padding: 12px 14px;
-  border-left: 3px solid #d39841;
+  border: 1px solid #d9bd8b;
+  border-radius: 8px;
   background: var(--amber-pale);
   color: var(--ink-soft);
   font-size: 12px;
@@ -1467,7 +1460,7 @@ a:focus-visible,
     border-bottom: 1px solid #294256;
     padding: 3px;
   }
-  .device-visual-wrap svg {
+  #device-diagram {
     min-height: 0;
   }
   .device-detail {
@@ -1485,7 +1478,7 @@ a:focus-visible,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .topology-tab {
-    min-height: 42px;
+    min-height: 44px;
     justify-content: space-between;
   }
   .frame-relay-layout {

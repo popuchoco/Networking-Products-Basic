@@ -9,8 +9,9 @@
       content="從設備、Frame Relay、CSMA/CD、802.1Q Trunk、VLAN Hopping、Broadcast Storm 到 MQTT 與網路效能，透過互動案例看懂資料怎麼傳。"
     />
     <title>網路設備互動圖鑑｜網路現場手冊</title>
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="field-console.css" />
+    <link rel="stylesheet" href="styles.css?v=20261201-ux-check2" />
+    <link rel="stylesheet" href="field-console.css?v=20261201-ux-check2" />
+    <!-- avoid-ai-design-ignore: K7. The shared :focus-visible indicator is defined in styles.css. -->
   </head>
   <body>
     <header class="topbar">
@@ -74,7 +75,7 @@
         <div class="shell hero-grid">
           <div>
             <span class="eyebrow">網路基礎・互動圖鑑</span>
-            <h1>每個封包，<br />都在找對的<span>下一站。</span></h1>
+            <h1>每個封包，<br />都在找對的下一站。</h1>
             <p class="hero-copy">
               從 Hub 裡的碰撞、交換器上的 802.1Q 標籤，到 MQTT 感測資料如何穿過
               Router。沿著一趟封包旅程，看懂設備、協定、媒介與效能指標各自改變了什麼。
@@ -566,7 +567,7 @@
                         aria-pressed="true"
                         aria-describedby="relay-bit-detail"
                       >
-                        <span>DLCI</span><small>High · 6 bits</small>
+                        <span>DLCI</span><small>High-order, 6 bits</small>
                       </button>
                       <span class="relay-static-bit" aria-label="C/R，bit 2"
                         >C/R</span
@@ -590,7 +591,7 @@
                         aria-pressed="true"
                         aria-describedby="relay-bit-detail"
                       >
-                        <span>DLCI</span><small>Low · 4 bits</small>
+                        <span>DLCI</span><small>Low-order, 4 bits</small>
                       </button>
                       <button
                         class="relay-bit-field span-1"
@@ -1582,7 +1583,7 @@ interface Gi1/0/24
     <footer>
       <div class="shell footer-inner">
         <span
-          >網路現場手冊・網路設備互動圖鑑 · 除另有標示外採
+          >網路現場手冊／網路設備互動圖鑑。除另有標示外採
           <a
             href="https://creativecommons.org/licenses/by-sa/4.0/"
             rel="license"

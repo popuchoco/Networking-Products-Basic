@@ -2,7 +2,7 @@
   color-scheme: light;
   --ink: #142a3c;
   --ink-soft: #385164;
-  --muted: #617687;
+  --muted: #586e7c;
   --paper: #f3f7fa;
   --white: #ffffff;
   --line: #d7e2e9;
@@ -17,7 +17,7 @@
   --coral: #b44a3c;
   --coral-pale: #ffebe6;
   --navy: #102538;
-  --radius: 16px;
+  --radius: 12px;
   --shadow: 0 12px 34px rgba(23, 55, 77, 0.08);
   --font:
     "Segoe UI Variable", "Segoe UI", "Noto Sans TC", "Microsoft JhengHei",
@@ -43,9 +43,8 @@ a {
 button {
   font: inherit;
 }
-button:focus-visible,
-a:focus-visible {
-  outline: 3px solid #e29b40;
+:focus-visible {
+  outline: 3px solid var(--blue-strong);
   outline-offset: 3px;
 }
 .shell {
@@ -59,7 +58,6 @@ a:focus-visible {
   height: 68px;
   border-bottom: 1px solid rgba(168, 187, 200, 0.55);
   background: rgba(243, 247, 250, 0.94);
-  backdrop-filter: blur(14px);
 }
 .topbar-inner {
   height: 100%;
@@ -185,7 +183,7 @@ h1 {
   margin: 15px 0 19px;
   font-size: clamp(36px, 5vw, 59px);
   letter-spacing: -0.045em;
-  line-height: 1.12;
+  line-height: 1.05;
 }
 h1 span {
   color: var(--blue-strong);
@@ -253,7 +251,7 @@ h1 span {
   position: relative;
   padding: 23px;
   border: 1px solid #cddbe3;
-  border-radius: 18px;
+  border-radius: 16px;
   background: rgba(255, 255, 255, 0.79);
   box-shadow: var(--shadow);
 }
@@ -406,7 +404,6 @@ h1 span {
   border-color: #b9d6df;
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 4px 15px rgba(23, 55, 77, 0.055);
 }
 .device-icon {
   width: 32px;
@@ -441,9 +438,8 @@ h1 span {
   min-height: 570px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 17px;
+  border-radius: 14px;
   background: #fff;
-  box-shadow: var(--shadow);
 }
 .device-card-top {
   display: flex;
@@ -557,7 +553,7 @@ h1 span {
   padding: 12px 2px 3px;
 }
 .diagram-controls .button {
-  min-height: 38px;
+  min-height: 44px;
   padding: 7px 12px;
   font-size: 13px;
 }
@@ -675,9 +671,8 @@ h1 span {
 .topology-panel {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   background: #fff;
-  box-shadow: var(--shadow);
 }
 .topology-panel-top {
   display: flex;
@@ -779,7 +774,7 @@ h1 span {
   padding: 0 20px 15px;
 }
 .topology-actions button {
-  min-height: 38px;
+  min-height: 44px;
   padding: 7px 12px;
   border: 1px solid #c6d5dd;
   border-radius: 9px;
@@ -796,7 +791,8 @@ h1 span {
 .topology-note {
   margin-top: 17px;
   padding: 13px 16px;
-  border-left: 3px solid var(--teal);
+  border: 1px solid #c2dcd6;
+  border-radius: 8px;
   background: #eaf5f3;
   color: #345b58;
   font-size: 13px;
@@ -810,9 +806,8 @@ h1 span {
 .vlan-card,
 .route-card {
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   background: white;
-  box-shadow: var(--shadow);
 }
 .vlan-card {
   padding: 21px;
@@ -965,7 +960,7 @@ h1 span {
   font-size: 12px;
 }
 select {
-  min-height: 38px;
+  min-height: 44px;
   max-width: 210px;
   padding: 7px 30px 7px 10px;
   border: 1px solid #b9cbd4;
@@ -1111,9 +1106,8 @@ select {
 .quiz-card {
   padding: 25px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   background: white;
-  box-shadow: var(--shadow);
 }
 .quiz-step {
   color: var(--blue-strong);
@@ -1258,9 +1252,8 @@ footer {
 }
 .lab-card {
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   background: #fff;
-  box-shadow: var(--shadow);
   overflow: hidden;
 }
 .lab-card-head {
@@ -1297,7 +1290,7 @@ footer {
 .topic-switch button,
 .qos-switch button,
 .transport-switch button {
-  min-height: 39px;
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid #cbd9df;
   border-radius: 9px;
@@ -1379,7 +1372,7 @@ footer {
   padding-top: 12px;
 }
 .lab-controls .button {
-  min-height: 38px;
+  min-height: 44px;
   padding: 7px 12px;
   font-size: 13px;
 }
@@ -1419,9 +1412,8 @@ footer {
 .csma-surface {
   padding: 20px;
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 12px;
   background: white;
-  box-shadow: var(--shadow);
 }
 .csma-diagram {
   display: block;
@@ -1462,7 +1454,7 @@ footer {
   margin-top: 13px;
 }
 .csma-controls .button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 13px;
   font-size: 13px;
 }
@@ -1648,9 +1640,8 @@ footer {
 .security-panel {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 12px;
   background: white;
-  box-shadow: var(--shadow);
 }
 .security-panel-head {
   padding: 22px 24px 7px;
@@ -1719,7 +1710,7 @@ footer {
   font-weight: 700;
 }
 .defense-toggle button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 7px 11px;
   border: 0;
   border-radius: 8px;
@@ -1738,9 +1729,8 @@ footer {
 .mqtt-card {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 12px;
   background: white;
-  box-shadow: var(--shadow);
 }
 .mqtt-diagram {
   display: block;
@@ -1759,7 +1749,7 @@ footer {
   padding: 13px 18px 0;
 }
 .mqtt-stepper .button {
-  min-height: 37px;
+  min-height: 44px;
   padding: 6px 10px;
   font-size: 12px;
 }
@@ -1800,9 +1790,8 @@ footer {
 .stack-card {
   padding: 22px;
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 12px;
   background: white;
-  box-shadow: var(--shadow);
 }
 .stack-card h3 {
   margin: 0 0 6px;
@@ -2020,9 +2009,8 @@ input[type="range"] {
   margin-top: 20px;
   padding: 22px;
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 12px;
   background: #fff;
-  box-shadow: var(--shadow);
 }
 .evidence-head h3 {
   margin: 6px 0;
@@ -2045,7 +2033,7 @@ input[type="range"] {
   gap: 7px;
 }
 .evidence-tabs button {
-  min-height: 42px;
+  min-height: 44px;
   padding: 9px 11px;
   border: 1px solid #d7e2e9;
   border-radius: 9px;
@@ -2090,7 +2078,7 @@ input[type="range"] {
   font-size: 12px;
 }
 .quiz-card .button {
-  min-height: 40px;
+  min-height: 44px;
   margin-top: 8px;
   padding: 7px 13px;
   font-size: 13px;

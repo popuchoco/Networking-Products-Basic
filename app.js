@@ -646,7 +646,7 @@ frameRelayCircuits.forEach((circuit, index) => {
   const title = document.createElement("strong");
   const subtitle = document.createElement("small");
   title.textContent = circuit.name;
-  subtitle.textContent = `${circuit.service} · DLCI ${circuit.localDlci}`;
+  subtitle.textContent = `${circuit.service} / DLCI ${circuit.localDlci}`;
   button.append(title, subtitle);
   button.addEventListener("click", () => selectRelayCircuit(circuit.id));
   relayTabs.appendChild(button);
@@ -666,7 +666,7 @@ function drawRelayFrame() {
   const fields = [
     ["Flag", "0x7E", false],
     ["Address", "", relayCongestion || relayDiscardEligible],
-    ["Information", `IP packet · ${circuit.endpoint}`, false],
+    ["Information", `IP packet to ${circuit.endpoint}`, false],
     ["FCS", "CRC check", false],
     ["Flag", "0x7E", false],
   ];
@@ -756,7 +756,7 @@ function drawFrameRelay() {
         <path class="relay-wire virtual ${relayProgress >= 0 ? "in-flight" : ""}" d="${activePath}"/>
         ${relayRouterSvg("", "translate(150 30) scale(.78)")}
         <text class="relay-node-label" x="180" y="91" text-anchor="middle">HQ Router</text>
-        <text class="relay-node-sub" x="180" y="104" text-anchor="middle">DTE · Serial0/0</text>
+        <text class="relay-node-sub" x="180" y="104" text-anchor="middle">DTE / Serial0/0</text>
         <text class="relay-dlci-label" x="180" y="128" text-anchor="middle">HQ local DLCI ${circuit.localDlci}</text>
         <text class="relay-node-sub" x="180" y="145" text-anchor="middle">共享實體 WAN / LMI</text>
         <ellipse class="relay-cloud-shadow" cx="180" cy="258" rx="116" ry="12"/>
@@ -772,9 +772,9 @@ function drawFrameRelay() {
         ${relayRouterSvg(`remote ${!isBranchB ? "is-active" : ""}`, "translate(266 307) scale(.58)")}
         <text class="relay-dlci-label remote-label" x="${selectedX}" y="291" text-anchor="middle">Remote local DLCI ${circuit.remoteDlci}</text>
         <text class="relay-node-label" x="72" y="355" text-anchor="middle">Branch B</text>
-        <text class="relay-node-sub" x="72" y="368" text-anchor="middle">DTE · 10.20.0.0/24</text>
+        <text class="relay-node-sub" x="72" y="368" text-anchor="middle">DTE / 10.20.0.0/24</text>
         <text class="relay-node-label" x="288" y="355" text-anchor="middle">Branch C</text>
-        <text class="relay-node-sub" x="288" y="368" text-anchor="middle">DTE · 10.30.0.0/24</text>
+        <text class="relay-node-sub" x="288" y="368" text-anchor="middle">DTE / 10.30.0.0/24</text>
         ${relayCongestion ? `<rect class="relay-fecn-chip" x="${selectedX - 31}" y="229" width="62" height="19" rx="5"/><text class="relay-fecn-text" x="${selectedX}" y="242" text-anchor="middle">FECN=1</text>` : ""}
         ${relayDiscardEligible ? '<rect class="relay-de-chip" x="155" y="274" width="50" height="18" rx="5"/><text class="relay-fecn-text" x="180" y="287" text-anchor="middle">DE=1</text>' : ""}
         ${packet}
@@ -829,13 +829,13 @@ function drawFrameRelay() {
         <text class="relay-node-sub" x="294" y="129" text-anchor="middle">DCE / PVC cross-connect</text>
         ${relayRouterSvg("", "translate(35 79)")}
         <text class="relay-node-label" x="74" y="169" text-anchor="middle">HQ Router</text>
-        <text class="relay-node-sub" x="74" y="182" text-anchor="middle">DTE · Serial0/0</text>
+        <text class="relay-node-sub" x="74" y="182" text-anchor="middle">DTE / Serial0/0</text>
         ${relayRouterSvg("remote", `translate(578 ${remoteY - 27}) scale(.78)`)}
         <text class="relay-node-label" x="609" y="${remoteY + 36}" text-anchor="middle">${remoteName}</text>
-        <text class="relay-node-sub" x="609" y="${remoteY + 49}" text-anchor="middle">DTE · Serial0/0</text>
+        <text class="relay-node-sub" x="609" y="${remoteY + 49}" text-anchor="middle">DTE / Serial0/0</text>
         <text class="relay-dlci-label" x="160" y="${selectedLabelY}" text-anchor="middle">HQ local DLCI ${circuit.localDlci}</text>
         <text class="relay-dlci-label remote-label" x="530" y="${isBranchB ? 40 : 125}" text-anchor="middle">Remote local DLCI ${circuit.remoteDlci}</text>
-        <text class="relay-node-sub" x="177" y="${otherLabelY}" text-anchor="middle">alternate PVC · standby path</text>
+        <text class="relay-node-sub" x="177" y="${otherLabelY}" text-anchor="middle">Standby alternate PVC</text>
         ${relayCongestion ? `<rect class="relay-fecn-chip" x="389" y="${isBranchB ? 98 : 117}" width="62" height="19" rx="5"/><text class="relay-fecn-text" x="420" y="${isBranchB ? 111 : 130}" text-anchor="middle">FECN=1</text>` : ""}
         ${relayDiscardEligible ? '<rect class="relay-de-chip" x="388" y="78" width="48" height="18" rx="5"/><text class="relay-fecn-text" x="412" y="91" text-anchor="middle">DE=1</text>' : ""}
         ${packet}
@@ -970,7 +970,7 @@ function drawSwitching() {
       const x = positions[pos] + (pos === 0 ? 31 : pos === 3 ? -30 : 0);
       svg += `<rect class="switch-packet" x="${x - 13}" y="${n === 1 ? 112 : 87}" width="26" height="20" rx="5"/><text x="${x}" y="${n === 1 ? 126 : 101}" text-anchor="middle" fill="#563d16" font-size="9" font-weight="800">P${n + 1}</text>`;
     }
-    svg += `<text class="switch-label" x="380" y="169" text-anchor="middle">Store-and-forward by packet · links pipeline</text>`;
+    svg += `<text class="switch-label" x="380" y="169" text-anchor="middle">Store-and-forward by packet; links pipeline</text>`;
   }
   setSvgMarkup(document.getElementById("switching-diagram"), svg);
   document
@@ -1260,12 +1260,12 @@ function drawMqtt() {
     const core = i === 1 || i === 2 || i === 3;
     s += `<rect class="mqtt-node ${core ? "core" : ""}" x="${x - 47}" y="73" width="94" height="56" rx="11"/><text class="mqtt-label" x="${x}" y="96" text-anchor="middle" fill="${core ? "#d4ecee" : ""}">${labels[i]}</text><text class="mqtt-small" x="${x}" y="113" text-anchor="middle" fill="${core ? "#a8c6cc" : ""}">${subs[i]}</text>`;
   });
-  s += `<text x="315" y="67" text-anchor="middle" fill="#a86a16" font-size="9" font-weight="800">802.1Q · VID 30</text><text x="471" y="67" text-anchor="middle" fill="#617b8b" font-size="9">TCP/TLS · encrypted on path</text>`;
+  s += `<text x="315" y="67" text-anchor="middle" fill="#a86a16" font-size="9" font-weight="800">802.1Q tag, VID 30</text><text x="471" y="67" text-anchor="middle" fill="#617b8b" font-size="9">TCP/TLS encrypted on path</text>`;
   const pos = xs[Math.min(4, Math.max(0, mqttStep - 1))];
   if (mqttStep > 0 && mqttStep < 6)
     s += `<circle cx="${pos}" cy="151" r="7" fill="#e3a247" stroke="#fff" stroke-width="2"/><text x="${pos}" y="175" text-anchor="middle" fill="#6f8290" font-size="9">PUBLISH</text>`;
   if (mqttStep === 5)
-    s += `<path d="M603 149H650" stroke="#17887c" stroke-width="3" stroke-dasharray="7 5"/><text x="626" y="170" text-anchor="middle" fill="#17796f" font-size="9">Broker → subscriber · QoS ${mqttQos}</text>`;
+    s += `<path d="M603 149H650" stroke="#17887c" stroke-width="3" stroke-dasharray="7 5"/><text x="626" y="170" text-anchor="middle" fill="#17796f" font-size="9">QoS ${mqttQos}: broker to subscriber</text>`;
   setSvgMarkup(document.getElementById("mqtt-diagram"), s);
   document
     .getElementById("mqtt-diagram")
@@ -1285,25 +1285,25 @@ function drawQos() {
   let rows;
   if (mqttQos === 0)
     rows = [
-      ["Client → Broker", "PUBLISH · QoS 0"],
+      ["Client → Broker", "PUBLISH (QoS 0)"],
       ["Broker → Client", "No MQTT acknowledgement / no retry"],
-      ["Delivery meaning", "At most once · may arrive once or not at all"],
+      ["Delivery meaning", "At most once; may arrive once or not at all"],
     ];
   else if (mqttQos === 1)
     rows = [
-      ["Client → Broker", "PUBLISH · QoS 1"],
+      ["Client → Broker", "PUBLISH (QoS 1)"],
       ["Broker → Client", "PUBACK"],
-      ["Delivery meaning", "At least once · receiver may see a duplicate"],
+      ["Delivery meaning", "At least once; receiver may see a duplicate"],
     ];
   else
     rows = [
-      ["Client → Broker", "PUBLISH · QoS 2"],
+      ["Client → Broker", "PUBLISH (QoS 2)"],
       ["Broker → Client", "PUBREC"],
       ["Client → Broker", "PUBREL"],
       ["Broker → Client", "PUBCOMP"],
       [
         "Delivery meaning",
-        "Exactly once for this MQTT delivery exchange · extra round trips",
+        "Exactly once for this MQTT delivery exchange; extra round trips",
       ],
     ];
   trace.replaceChildren(
@@ -1359,7 +1359,7 @@ const stackDetails = {
     `IPv4 packet\nSource: 192.168.30.22 → destination: 203.0.113.20\nRouter consults its routing table; TTL decreases at each router`,
   l2: () =>
     mqttStep === 2
-      ? `802.1Q trunk frame\nSource MAC: SW1 → destination: Router LAN\nTPID 0x8100 · VID 30\nThis tag preserves the VLAN across the switch uplink`
+      ? `802.1Q trunk frame\nSource MAC: SW1 → destination: Router LAN\nTPID 0x8100; VID 30\nThis tag preserves the VLAN across the switch uplink`
       : `Ethernet frame on current link\nSource MAC → local next-hop MAC\nAccess link is untagged; after routing, the next link gets a new L2 header`,
   phy: () =>
     `Physical signal\nCopper Ethernet voltage transitions / fiber light pulses\nThe modem or transceiver maps bits to the link's signaling method\nEach medium has its own capacity and error conditions`,
