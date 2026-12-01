@@ -10,6 +10,7 @@
     />
     <title>網路設備互動圖鑑｜網路現場手冊</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="field-console.css" />
   </head>
   <body>
     <header class="topbar">
@@ -477,6 +478,7 @@
               </div>
               <svg
                 id="relay-diagram"
+                class="relay-diagram"
                 viewBox="0 0 720 220"
                 role="img"
                 aria-label="總部路由器透過 Frame Relay 雲端連線到遠端分點"
@@ -531,6 +533,108 @@
               id="relay-frame-fields"
               aria-label="Frame Relay frame 格式欄位"
             ></div>
+            <div class="relay-address-inspector">
+              <div class="relay-address-head">
+                <strong>Address 位元位置</strong>
+                <span>Q.922・2-octet 教學圖</span>
+              </div>
+              <p class="relay-bit-instruction">
+                點選 Address 中的 DLCI、FECN、BECN 或 DE 標籤，查看它在兩個
+                octet 裡的位置。
+              </p>
+              <div
+                class="relay-address-map"
+                tabindex="0"
+                aria-label="Address 位元圖，可左右捲動查看"
+              >
+                <div class="relay-bit-index" aria-hidden="true">
+                  <span>8</span><span>7</span><span>6</span><span>5</span
+                  ><span>4</span><span>3</span><span>2</span><span>1</span>
+                </div>
+                <div class="relay-address-octets" id="relay-address-inspector">
+                  <div class="relay-address-octet">
+                    <span class="relay-octet-label">Octet 1</span>
+                    <div
+                      class="relay-bit-row"
+                      role="group"
+                      aria-label="Address Octet 1"
+                    >
+                      <button
+                        class="relay-bit-field span-6"
+                        type="button"
+                        data-relay-bit="dlci"
+                        aria-pressed="true"
+                        aria-describedby="relay-bit-detail"
+                      >
+                        <span>DLCI</span><small>High · 6 bits</small>
+                      </button>
+                      <span class="relay-static-bit" aria-label="C/R，bit 2"
+                        >C/R</span
+                      >
+                      <span class="relay-static-bit" aria-label="EA，bit 1"
+                        >EA</span
+                      >
+                    </div>
+                  </div>
+                  <div class="relay-address-octet">
+                    <span class="relay-octet-label">Octet 2</span>
+                    <div
+                      class="relay-bit-row"
+                      role="group"
+                      aria-label="Address Octet 2"
+                    >
+                      <button
+                        class="relay-bit-field span-4"
+                        type="button"
+                        data-relay-bit="dlci"
+                        aria-pressed="true"
+                        aria-describedby="relay-bit-detail"
+                      >
+                        <span>DLCI</span><small>Low · 4 bits</small>
+                      </button>
+                      <button
+                        class="relay-bit-field span-1"
+                        type="button"
+                        data-relay-bit="fecn"
+                        aria-pressed="false"
+                        aria-describedby="relay-bit-detail"
+                      >
+                        FECN
+                      </button>
+                      <button
+                        class="relay-bit-field span-1"
+                        type="button"
+                        data-relay-bit="becn"
+                        aria-pressed="false"
+                        aria-describedby="relay-bit-detail"
+                      >
+                        BECN
+                      </button>
+                      <button
+                        class="relay-bit-field span-1"
+                        type="button"
+                        data-relay-bit="de"
+                        aria-pressed="false"
+                        aria-describedby="relay-bit-detail"
+                      >
+                        DE
+                      </button>
+                      <span class="relay-static-bit" aria-label="EA，bit 1"
+                        >EA</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p
+                class="relay-bit-detail"
+                id="relay-bit-detail"
+                role="status"
+                aria-live="polite"
+              >
+                DLCI：Octet 1 的 bit 8–3 與 Octet 2 的 bit 8–5，共 10 bits。
+              </p>
+            </div>
             <p class="packet-note" id="relay-frame-note">
               Frame Relay 將 Layer 2 Frame 封裝在虛擬電路上；IP
               封包仍保留端到端來源與目的 IP。

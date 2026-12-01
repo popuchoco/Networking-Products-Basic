@@ -28,7 +28,8 @@ py -3 -m http.server 8080
 ## 專案結構
 
 - `index.html`：教材內容與語意結構。
-- `styles.css`：共用視覺系統、響應式版面、深色模式與互動狀態。
+- `styles.css`：共用基礎視覺系統、響應式版面與深色模式。
+- `field-console.css`：設備操作台、Packet Capture、Frame Relay 欄位檢視等專用元件樣式。
 - `data.js`：設備、拓樸、協定案例、封包列、教材文字與題庫資料。
 - `app.js`：繪圖、狀態更新、互動控制與可取消的動畫時間軸。
 - `CONTRIBUTING.md`：修改、測試與教材校訂流程。
