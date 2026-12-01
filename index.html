@@ -53,10 +53,10 @@
           <span>章節</span>
         </button>
         <nav class="nav" id="primary-nav" aria-label="主要導覽">
-          <a href="#devices">設備</a><a href="#switching">交換方式</a
-          ><a href="#frame-relay">Frame Relay</a><a href="#csma">CSMA/CD</a
-          ><a href="#topologies">拓樸</a><a href="#vlan">VLAN / Trunk</a
-          ><a href="#l2-health">二層風險</a><a href="#routing">Routing</a
+          <a href="#devices">設備</a><a href="#topologies">拓樸</a
+          ><a href="#switching">交換方式</a><a href="#csma">CSMA/CD</a
+          ><a href="#vlan">VLAN / Trunk</a><a href="#l2-health">二層風險</a
+          ><a href="#frame-relay">Frame Relay</a><a href="#routing">Routing</a
           ><a href="#mqtt">MQTT</a><a href="#performance">效能</a
           ><a class="nav-quiz" href="#quiz">小測驗</a>
           <button
@@ -446,10 +446,273 @@
         </div>
       </section>
 
-      <section class="section section-white" id="frame-relay">
+
+
+      <section class="section section-white" id="csma">
         <div class="shell">
           <div class="section-head">
-            <span class="kicker">04 / WAN 封包交換</span>
+            <span class="kicker">04 / 媒介存取</span>
+            <h2>共享媒介同時有人送：CSMA/CD 怎麼收拾碰撞？</h2>
+            <p>
+              Carrier Sense Multiple Access with Collision Detection
+              是早期半雙工乙太網路的重要媒介存取機制。按下兩個按鈕，比較兩站同時送出與先聽再送的結果。
+            </p>
+          </div>
+          <div class="csma-grid">
+            <div class="csma-surface">
+              <svg
+                id="csma-diagram"
+                class="csma-diagram"
+                viewBox="0 0 700 200"
+                role="img"
+                aria-label="兩台主機共享一條半雙工乙太網路媒介"
+              ></svg>
+              <div class="csma-controls">
+                <button
+                  class="button button-primary"
+                  id="csma-collide"
+                  type="button"
+                >
+                  模擬兩站同時送</button
+                ><button
+                  class="button button-secondary"
+                  id="csma-stagger"
+                  type="button"
+                >
+                  模擬先聽後送
+                </button>
+              </div>
+              <p class="lab-status" id="csma-status" aria-live="polite">
+                共享媒介目前閒置。兩端先偵測載波，再決定是否傳送。
+              </p>
+            </div>
+            <aside class="csma-side">
+              <h3>CSMA/CD 的四步</h3>
+              <p>
+                它不是現代每個乙太網路連線的日常流程，而是理解共享媒介與碰撞域的關鍵歷史模型。
+              </p>
+              <ol class="csma-steps" id="csma-steps">
+                <li>Carrier Sense：先聽媒介是否忙碌。</li>
+                <li>Multiple Access：多個節點共享同一媒介。</li>
+                <li>Collision Detection：傳送時仍監聽，偵測到碰撞就停止。</li>
+                <li>Binary Exponential Backoff：選隨機等待時槽，再重試。</li>
+              </ol>
+            </aside>
+          </div>
+          <div class="three-way">
+            <article>
+              <strong>Hub + 半雙工</strong>
+              <p>
+                各站共享碰撞域；兩站太接近同時送，訊框可能碰撞，CSMA/CD
+                負責偵測和重試。
+              </p>
+            </article>
+            <article>
+              <strong>Switch + 全雙工</strong>
+              <p>
+                交換器把每個埠分成獨立點對點鏈路，可同時收送；正常全雙工乙太網路沒有碰撞，也不使用
+                CSMA/CD。
+              </p>
+            </article>
+            <article>
+              <strong>Wi-Fi：CSMA/CA</strong>
+              <p>
+                無線媒介使用碰撞避免機制而非
+                CSMA/CD；終端很難一邊發射一邊可靠聽出自己是否撞上另一個訊號。
+              </p>
+            </article>
+          </div>
+          <div class="note-bar">
+            <strong>退避不是固定等待</strong
+            ><span
+              >偵測碰撞後會停止傳送並進入 binary exponential
+              backoff：每次重試從擴大的 slot-time
+              範圍隨機抽值；多次碰撞仍可能再撞，超過重試上限則丟棄該
+              Frame。這是傳統半雙工乙太網路的模型，不適用於現代全雙工連線。</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="vlan">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">05 / VLAN 與 Trunk</span>
+            <h2>同一台交換器，也能劃出不同區網</h2>
+            <p>
+              VLAN 將交換器上的連接埠分成不同的 Layer 2
+              廣播網域。它是邏輯分段，不是額外拉出一條實體線。
+            </p>
+          </div>
+          <div class="vlan-grid">
+            <div class="vlan-card">
+              <div class="vlan-card-head">
+                <strong>同一條交換器上聯，如何承載不同 VLAN？</strong>
+                <div
+                  class="mode-switch"
+                  role="group"
+                  aria-label="選擇交換器連線模式"
+                >
+                  <button type="button" data-mode="access" aria-pressed="true">
+                    Access 埠</button
+                  ><button type="button" data-mode="trunk" aria-pressed="false">
+                    Trunk 埠
+                  </button>
+                </div>
+              </div>
+              <svg
+                id="vlan-diagram"
+                viewBox="0 0 650 300"
+                role="img"
+                aria-label="VLAN 10 與 VLAN 20 連接到交換器及另一台交換器的示意圖"
+              ></svg>
+              <p class="vlan-copy" id="vlan-copy"></p>
+            </div>
+            <aside class="vlan-aside">
+              <div>
+                <h3>VLAN 做到分段；路由負責跨段</h3>
+                <p>
+                  VLAN 10 與 VLAN 20 即使插在同一台交換器，仍是不同的 L2
+                  廣播網域。要互相通信，必須透過具備 Layer 3 能力的設備執行
+                  Inter-VLAN Routing，例如路由器子介面（router-on-a-stick）或
+                  Layer 3 交換器。
+                </p>
+              </div>
+              <div class="mini-terminal">
+                <span>Switch</span> access vlan 10<br /><span>Trunk</span>
+                802.1Q tag: 10 / 20<br /><span>Router</span> route between VLANs
+              </div>
+              <pre
+                class="config-sample"
+                aria-label="Cisco IOS access 與 trunk 埠設定範例"
+              >
+vlan 999
+ name UNUSED_NATIVE
+!
+interface Gi1/0/1
+ switchport mode access
+ switchport access vlan 30
+!
+interface Gi1/0/24
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk allowed vlan 10,20,30
+ switchport trunk native vlan 999</pre>
+              <p class="fine">
+                Native VLAN 與 allowed VLAN 範例依網路政策設定；不同 Catalyst
+                型號／IOS 版本的指令略有差異。
+              </p>
+            </aside>
+          </div>
+          <div class="trunk-inspector">
+            <div
+              class="trunk-steps"
+              role="group"
+              aria-label="逐步查看 VLAN Trunk 轉送"
+            >
+              <button type="button" data-trunk-step="0" aria-pressed="true">
+                <b>1</b
+                ><span
+                  ><strong>Access 入口</strong
+                  ><small
+                    >終端送出未標記 Ethernet Frame；Switch 依入口埠歸到 VLAN
+                    30。</small
+                  ></span
+                ></button
+              ><button type="button" data-trunk-step="1" aria-pressed="false">
+                <b>2</b
+                ><span
+                  ><strong>Trunk 上聯</strong
+                  ><small
+                    >交換器間加入 IEEE 802.1Q 標籤，保留 VLAN 身分。</small
+                  ></span
+                ></button
+              ><button type="button" data-trunk-step="2" aria-pressed="false">
+                <b>3</b
+                ><span
+                  ><strong>Access 出口</strong
+                  ><small
+                    >對端依 VID 分到正確 VLAN；送給一般終端時移除標籤。</small
+                  ></span
+                >
+              </button>
+            </div>
+            <div class="frame-inspector">
+              <h4>Frame 檢視器：一跳之間，標籤何時出現？</h4>
+              <div
+                class="frame-track"
+                id="trunk-frame"
+                aria-label="Ethernet frame 欄位示意"
+              ></div>
+              <p class="tag-callout" id="trunk-frame-note" aria-live="polite">
+                Access 入口通常收到未標記資料 Frame，交換器以埠的 VLAN
+                設定分類。
+              </p>
+              <p class="tag-callout">
+                <strong>802.1Q 標籤佔 4 bytes：</strong>TPID 0x8100 + TCI。TCI
+                包含 PCP（3 bits）、DEI（1 bit）、VID（12 bits）；Trunk 的
+                Native VLAN 例外情況可能以未標記流量承載，兩端設定需一致。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-white" id="l2-health">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">06 / 二層風險與防護</span>
+            <h2>錯誤標籤能越界；迴圈也能淹沒整個 VLAN</h2>
+            <p>
+              兩個常見的 Layer 2 教材案例：Trunk/native VLAN 設定不當可能造成
+              VLAN hopping；交換迴圈會讓泛洪訊框反覆循環，形成 Broadcast Storm。
+            </p>
+          </div>
+          <div class="security-grid">
+            <div
+              class="topic-switch"
+              role="tablist"
+              aria-label="選擇 Layer 2 風險案例"
+            >
+              <button type="button" data-security="hopping" aria-pressed="true">
+                VLAN Hopping</button
+              ><button type="button" data-security="storm" aria-pressed="false">
+                Broadcast Storm
+              </button>
+            </div>
+            <div class="security-panel">
+              <div class="security-panel-head">
+                <h3 id="security-title">
+                  VLAN Hopping：標籤跨越原本的分段邊界
+                </h3>
+                <p id="security-summary">
+                  理解雙重 802.1Q 標籤與 Native VLAN 條件，不把存取埠意外變成
+                  Trunk。
+                </p>
+              </div>
+              <svg
+                id="security-diagram"
+                class="security-diagram"
+                viewBox="0 0 760 225"
+                role="img"
+                aria-label="VLAN hopping 或 broadcast storm 案例示意圖"
+              ></svg>
+              <div class="security-copy" id="security-copy"></div>
+              <div class="defense-toggle">
+                <span id="security-toggle-label">切換到加固後的設定</span
+                ><button type="button" id="security-toggle">
+                  啟用防護示意
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="frame-relay">
+        <div class="shell">
+          <div class="section-head">
+            <span class="kicker">07 / WAN 封包交換</span>
             <h2>Frame Relay：用 DLCI 標識虛擬電路，讓多條邏輯路徑共用 WAN</h2>
             <p>
               Frame Relay 是封包交換式 WAN
@@ -676,267 +939,6 @@
             常見教材題材；現代企業 WAN 多已轉向 Ethernet VPN、MPLS 或
             SD-WAN。拓樸與數值為教學示意，不代表任何業者的實際 SLA。
           </p>
-        </div>
-      </section>
-
-      <section class="section section-white" id="csma">
-        <div class="shell">
-          <div class="section-head">
-            <span class="kicker">05 / 媒介存取</span>
-            <h2>共享媒介同時有人送：CSMA/CD 怎麼收拾碰撞？</h2>
-            <p>
-              Carrier Sense Multiple Access with Collision Detection
-              是早期半雙工乙太網路的重要媒介存取機制。按下兩個按鈕，比較兩站同時送出與先聽再送的結果。
-            </p>
-          </div>
-          <div class="csma-grid">
-            <div class="csma-surface">
-              <svg
-                id="csma-diagram"
-                class="csma-diagram"
-                viewBox="0 0 700 200"
-                role="img"
-                aria-label="兩台主機共享一條半雙工乙太網路媒介"
-              ></svg>
-              <div class="csma-controls">
-                <button
-                  class="button button-primary"
-                  id="csma-collide"
-                  type="button"
-                >
-                  模擬兩站同時送</button
-                ><button
-                  class="button button-secondary"
-                  id="csma-stagger"
-                  type="button"
-                >
-                  模擬先聽後送
-                </button>
-              </div>
-              <p class="lab-status" id="csma-status" aria-live="polite">
-                共享媒介目前閒置。兩端先偵測載波，再決定是否傳送。
-              </p>
-            </div>
-            <aside class="csma-side">
-              <h3>CSMA/CD 的四步</h3>
-              <p>
-                它不是現代每個乙太網路連線的日常流程，而是理解共享媒介與碰撞域的關鍵歷史模型。
-              </p>
-              <ol class="csma-steps" id="csma-steps">
-                <li>Carrier Sense：先聽媒介是否忙碌。</li>
-                <li>Multiple Access：多個節點共享同一媒介。</li>
-                <li>Collision Detection：傳送時仍監聽，偵測到碰撞就停止。</li>
-                <li>Binary Exponential Backoff：選隨機等待時槽，再重試。</li>
-              </ol>
-            </aside>
-          </div>
-          <div class="three-way">
-            <article>
-              <strong>Hub + 半雙工</strong>
-              <p>
-                各站共享碰撞域；兩站太接近同時送，訊框可能碰撞，CSMA/CD
-                負責偵測和重試。
-              </p>
-            </article>
-            <article>
-              <strong>Switch + 全雙工</strong>
-              <p>
-                交換器把每個埠分成獨立點對點鏈路，可同時收送；正常全雙工乙太網路沒有碰撞，也不使用
-                CSMA/CD。
-              </p>
-            </article>
-            <article>
-              <strong>Wi-Fi：CSMA/CA</strong>
-              <p>
-                無線媒介使用碰撞避免機制而非
-                CSMA/CD；終端很難一邊發射一邊可靠聽出自己是否撞上另一個訊號。
-              </p>
-            </article>
-          </div>
-          <div class="note-bar">
-            <strong>退避不是固定等待</strong
-            ><span
-              >偵測碰撞後會停止傳送並進入 binary exponential
-              backoff：每次重試從擴大的 slot-time
-              範圍隨機抽值；多次碰撞仍可能再撞，超過重試上限則丟棄該
-              Frame。這是傳統半雙工乙太網路的模型，不適用於現代全雙工連線。</span
-            >
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="vlan">
-        <div class="shell">
-          <div class="section-head">
-            <span class="kicker">06 / VLAN 與 Trunk</span>
-            <h2>同一台交換器，也能劃出不同區網</h2>
-            <p>
-              VLAN 將交換器上的連接埠分成不同的 Layer 2
-              廣播網域。它是邏輯分段，不是額外拉出一條實體線。
-            </p>
-          </div>
-          <div class="vlan-grid">
-            <div class="vlan-card">
-              <div class="vlan-card-head">
-                <strong>同一條交換器上聯，如何承載不同 VLAN？</strong>
-                <div
-                  class="mode-switch"
-                  role="group"
-                  aria-label="選擇交換器連線模式"
-                >
-                  <button type="button" data-mode="access" aria-pressed="true">
-                    Access 埠</button
-                  ><button type="button" data-mode="trunk" aria-pressed="false">
-                    Trunk 埠
-                  </button>
-                </div>
-              </div>
-              <svg
-                id="vlan-diagram"
-                viewBox="0 0 650 300"
-                role="img"
-                aria-label="VLAN 10 與 VLAN 20 連接到交換器及另一台交換器的示意圖"
-              ></svg>
-              <p class="vlan-copy" id="vlan-copy"></p>
-            </div>
-            <aside class="vlan-aside">
-              <div>
-                <h3>VLAN 做到分段；路由負責跨段</h3>
-                <p>
-                  VLAN 10 與 VLAN 20 即使插在同一台交換器，仍是不同的 L2
-                  廣播網域。要互相通信，必須透過具備 Layer 3 能力的設備執行
-                  Inter-VLAN Routing，例如路由器子介面（router-on-a-stick）或
-                  Layer 3 交換器。
-                </p>
-              </div>
-              <div class="mini-terminal">
-                <span>Switch</span> access vlan 10<br /><span>Trunk</span>
-                802.1Q tag: 10 / 20<br /><span>Router</span> route between VLANs
-              </div>
-              <pre
-                class="config-sample"
-                aria-label="Cisco IOS access 與 trunk 埠設定範例"
-              >
-vlan 999
- name UNUSED_NATIVE
-!
-interface Gi1/0/1
- switchport mode access
- switchport access vlan 30
-!
-interface Gi1/0/24
- switchport mode trunk
- switchport nonegotiate
- switchport trunk allowed vlan 10,20,30
- switchport trunk native vlan 999</pre>
-              <p class="fine">
-                Native VLAN 與 allowed VLAN 範例依網路政策設定；不同 Catalyst
-                型號／IOS 版本的指令略有差異。
-              </p>
-            </aside>
-          </div>
-          <div class="trunk-inspector">
-            <div
-              class="trunk-steps"
-              role="group"
-              aria-label="逐步查看 VLAN Trunk 轉送"
-            >
-              <button type="button" data-trunk-step="0" aria-pressed="true">
-                <b>1</b
-                ><span
-                  ><strong>Access 入口</strong
-                  ><small
-                    >終端送出未標記 Ethernet Frame；Switch 依入口埠歸到 VLAN
-                    30。</small
-                  ></span
-                ></button
-              ><button type="button" data-trunk-step="1" aria-pressed="false">
-                <b>2</b
-                ><span
-                  ><strong>Trunk 上聯</strong
-                  ><small
-                    >交換器間加入 IEEE 802.1Q 標籤，保留 VLAN 身分。</small
-                  ></span
-                ></button
-              ><button type="button" data-trunk-step="2" aria-pressed="false">
-                <b>3</b
-                ><span
-                  ><strong>Access 出口</strong
-                  ><small
-                    >對端依 VID 分到正確 VLAN；送給一般終端時移除標籤。</small
-                  ></span
-                >
-              </button>
-            </div>
-            <div class="frame-inspector">
-              <h4>Frame 檢視器：一跳之間，標籤何時出現？</h4>
-              <div
-                class="frame-track"
-                id="trunk-frame"
-                aria-label="Ethernet frame 欄位示意"
-              ></div>
-              <p class="tag-callout" id="trunk-frame-note" aria-live="polite">
-                Access 入口通常收到未標記資料 Frame，交換器以埠的 VLAN
-                設定分類。
-              </p>
-              <p class="tag-callout">
-                <strong>802.1Q 標籤佔 4 bytes：</strong>TPID 0x8100 + TCI。TCI
-                包含 PCP（3 bits）、DEI（1 bit）、VID（12 bits）；Trunk 的
-                Native VLAN 例外情況可能以未標記流量承載，兩端設定需一致。
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-white" id="l2-health">
-        <div class="shell">
-          <div class="section-head">
-            <span class="kicker">07 / 二層風險與防護</span>
-            <h2>錯誤標籤能越界；迴圈也能淹沒整個 VLAN</h2>
-            <p>
-              兩個常見的 Layer 2 教材案例：Trunk/native VLAN 設定不當可能造成
-              VLAN hopping；交換迴圈會讓泛洪訊框反覆循環，形成 Broadcast Storm。
-            </p>
-          </div>
-          <div class="security-grid">
-            <div
-              class="topic-switch"
-              role="tablist"
-              aria-label="選擇 Layer 2 風險案例"
-            >
-              <button type="button" data-security="hopping" aria-pressed="true">
-                VLAN Hopping</button
-              ><button type="button" data-security="storm" aria-pressed="false">
-                Broadcast Storm
-              </button>
-            </div>
-            <div class="security-panel">
-              <div class="security-panel-head">
-                <h3 id="security-title">
-                  VLAN Hopping：標籤跨越原本的分段邊界
-                </h3>
-                <p id="security-summary">
-                  理解雙重 802.1Q 標籤與 Native VLAN 條件，不把存取埠意外變成
-                  Trunk。
-                </p>
-              </div>
-              <svg
-                id="security-diagram"
-                class="security-diagram"
-                viewBox="0 0 760 225"
-                role="img"
-                aria-label="VLAN hopping 或 broadcast storm 案例示意圖"
-              ></svg>
-              <div class="security-copy" id="security-copy"></div>
-              <div class="defense-toggle">
-                <span id="security-toggle-label">切換到加固後的設定</span
-                ><button type="button" id="security-toggle">
-                  啟用防護示意
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 

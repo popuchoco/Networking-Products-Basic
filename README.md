@@ -1,44 +1,67 @@
-# 網路設備互動圖鑑｜網路現場手冊
+# 網路現場手冊｜網路設備互動圖鑑
 
-以繁體中文呈現的網路基礎互動教材。用設備操作台、封包流程表與逐步動畫，從實體訊號一路看見 Frame、Packet、路由與應用層協定的交接。
+> 從一個訊號如何進入網路開始，沿著 Frame、Packet 與應用資料的逐跳旅程，學會看懂網路設備、協定封裝、路由決策與效能線索。
+
+以繁體中文呈現的免建置互動教材，適合網路初學者、計算機概論／網路概論課程，以及 CCNA 入門複習。教材不只列設備名詞，而是反覆追問三件事：**這一層看什麼欄位？設備依什麼做決策？資料經過這一跳後哪些內容改變？**
+
+## 從入門到熟練：建議學習路徑
+
+建議依序學習。每一階段都先建立概念，再用互動圖確認資料實際怎麼走；若已具備基礎，也可直接跳到對應章節查閱。
+
+| 階段 | 網站章節 | 學習目標與通關問題 |
+|---|---|---|
+| **1．建立網路地圖** | [設備](#devices) → [拓樸](#topologies) | 區分 Hub、Switch、Router、Gateway 等角色；能指出匯流排、星狀、樹狀、環狀與網狀的連線及故障影響。**通關：**某個設備收到資料時，它會讀哪些資訊、轉送到哪裡？ |
+| **2．理解資料如何共用媒介** | [交換方式](#switching) → [CSMA/CD](#csma) | 比較電路、訊息與封包交換；理解共享半雙工媒介上的碰撞偵測與退避，並知道它和現代全雙工 Ethernet、Wi‑Fi CSMA/CA 的差別。**通關：**碰撞在哪種媒介條件下才有意義？ |
+| **3．掌握 Layer 2 邊界** | [VLAN／Trunk](#vlan) → [二層風險](#l2-health) | 追蹤 Access 埠、802.1Q 標籤、Native VLAN、廣播網域與跨 VLAN 路由；辨識 VLAN hopping 與 Broadcast Storm 的成因和防護邊界。**通關：**終端送出的 Frame 何時帶標籤？不同 VLAN 為何需要 Layer 3 才能互通？ |
+| **4．從 LAN 延伸到 WAN 與路由** | [Frame Relay](#frame-relay) → [Routing](#routing) | 先看歷史 Layer 2 WAN 的 PVC、DLCI、FECN／BECN／DE，再學 IP 子網判斷、Default Gateway、ARP、路由表與 Longest Prefix Match。**通關：**Router 每一跳會重建哪些欄位？DLCI 為什麼不是全球唯一位址？ |
+| **5．追蹤端到端協定封裝** | [MQTT 封包旅程](#mqtt) | 從感測器追蹤 MQTT PUBLISH 經過 TLS、TCP、IP、Ethernet／802.1Q 到 Broker；對照時序與封包表，區分逐跳轉送和端到端交付語義。**通關：**QoS 1 代表什麼？TLS 加密後，途中設備還看得到哪些內容？ |
+| **6．用效能與設備線索診斷** | [效能實驗室](#performance) | 比較 Bandwidth、Throughput、Goodput、Delay、RTT、BDP 與 Loss，並把佇列丟棄、介面錯誤、無線 airtime 或 WAN counters 連回實際體感。**通關：**看到吞吐變慢時，哪些觀測能支持「瓶頸在這裡」？ |
+| **7．整合與自我檢核** | [情境測驗](#quiz) | 把設備、媒介、封裝、VLAN、Routing、協定與效能觀測放在同一個問題裡。錯題可回到對應章節重走封包旅程，而不是只記答案。 |
+
+### 建議的練習方式
+
+1. 先讀章節導言，自己預測資料會走哪條路、設備會查看哪個欄位。
+2. 操作圖上的步進、切換與欄位檢視，逐一比較預測和畫面。
+3. 每跨一層，問「這是新封裝、轉送決策，還是端點交付？」避免把 Frame、Packet、Segment、MQTT 訊息混成同一件事。
+4. 最後用效能章節練習從 counters 和量測結果提出假設，再用小測驗確認是否能解釋原因。
+
+完成後，學習者應能沿著一筆資料由端點走到目的地，說出各跳的 Layer 2 封裝、Layer 3 路由決策、協定可觀測範圍與可能的效能瓶頸。這是**能分析與解釋的熟練度**，不是取代實機操作、封包擷取或完整 CCNA 課程的認證。
 
 ## 本機預覽
 
-此專案是免建置的靜態網站，無需安裝套件。於專案根目錄執行：
+本專案是免建置的靜態網站，不需要 npm、框架或第三方套件。於專案根目錄執行：
 
 ```powershell
 py -3 -m http.server 8080
 ```
 
-再用瀏覽器開啟 <http://127.0.0.1:8080/>。若只需快速查看，也可直接開啟 `index.html`。
+再用瀏覽器開啟 <http://127.0.0.1:8080/>。也可直接開啟 `index.html`；使用本機伺服器能更貼近實際網站載入方式。
 
-## 教材大綱
+## 專案內容與檔案
 
-1. **設備操作台**：Hub、Modem、Repeater、Bridge、Switch、Access Point、Router、Gateway；以三欄式設備清單、設備示意與即時說明呈現逐跳行為。
-2. **網路拓樸**：匯流排、星狀、樹狀、環狀、網狀；比較路徑、故障範圍與實體／邏輯拓樸。
-3. **交換方式**：電路交換、訊息交換、封包交換，以及 Store-and-Forward 與鏈路共享。
-4. **Frame Relay WAN**：PVC／SVC、DLCI 本地意義、LMI、CIR、FECN／BECN、DE 與 Frame 欄位互動示意。
-5. **Ethernet 媒介存取**：共享半雙工媒介的 CSMA/CD、碰撞偵測與 Binary Exponential Backoff；對照全雙工乙太網路與 Wi-Fi CSMA/CA。
-6. **VLAN 與安全**：Access 埠、IEEE 802.1Q Trunk、Native VLAN、Inter-VLAN Routing、VLAN Hopping、Broadcast Storm、STP／RSTP。
-7. **Routing**：Routing Table、Longest Prefix Match、Default Gateway、下一跳與 Inter-VLAN Routing。
-8. **MQTT 封裝案例**：MQTT Publish/Subscribe、QoS 0/1/2、TLS／TCP／IP／Ethernet 層次與 Wireshark 風格的示意封包流程表。
-9. **效能實驗室**：Bandwidth、Throughput、Goodput、RTT、BDP、Delay、Loss、排隊延遲與設備端 counters。
-10. **情境練習**：以 CSMA/CD、802.1Q、Frame Relay、MQTT、效能和 L2 風險題目檢查理解。
+- `index.html`：章節內容、導覽與語意化互動元件。
+- `styles.css`：共用視覺系統、響應式版面與基礎主題樣式。
+- `field-console.css`：設備操作台、封包流程表、Frame Relay 欄位檢視與主題細節。
+- `data.js`：設備、拓樸、封包、案例與題庫資料。
+- `app.js`：互動狀態、SVG 繪圖、DOM 更新與可取消的動畫時間軸。
+- `CONTRIBUTING.md`：教材校訂、實作與本機檢查流程。
+- `LICENSE`：CC BY-SA 4.0 授權條文。
 
-## 專案結構
+## 教材範圍與資料說明
 
-- `index.html`：教材內容與語意結構。
-- `styles.css`：共用基礎視覺系統、響應式版面與深色模式。
-- `field-console.css`：設備操作台、Packet Capture、Frame Relay 欄位檢視等專用元件樣式。
-- `data.js`：設備、拓樸、協定案例、封包列、教材文字與題庫資料。
-- `app.js`：繪圖、狀態更新、互動控制與可取消的動畫時間軸。
-- `CONTRIBUTING.md`：修改、測試與教材校訂流程。
-- `LICENSE`：Creative Commons Attribution-ShareAlike 4.0 International。
+內容以計算機概論、網路概論、Cisco CCNA 入門主題及公開協定文件為學習脈絡，涵蓋設備、網路拓樸、交換模型、CSMA/CD、VLAN／802.1Q、Layer 2 風險、Frame Relay、Routing、MQTT 與網路效能。
 
-## 教材來源與範圍
+互動圖中的 IP、封包時間、counters、吞吐與 WAN 數值為**合成的教學示例**，不是實際擷取的 pcap、特定設備輸出或業者 SLA。示意用來解釋機制；真實設備的功能、指令、計數器定義與版本行為可能不同，請依實機文件與量測驗證。
 
-內容以計算機概論、網路概論、CCNA 基礎教材與公開協定文件為學習脈絡，並以自編文字與圖解說明。延伸參考包含 Cisco Networking Academy／CCNA、[Cisco Frame Relay troubleshooting guide](https://www.cisco.com/en/US/docs/internetworking/troubleshooting/guide/tr1918.html)、OASIS MQTT 5.0、IETF RFC 6349／RFC 9065、Kurose & Ross 等。外部商標與第三方資料仍由其權利人持有；本專案的模擬 IP、計數器與封包時間是合成教學資料，不代表特定實機或業者 SLA。
+## 參考資料
+
+- Cisco Networking Academy：[CCNA: Introduction to Networks](https://www.netacad.com/courses/ccna-introduction-networks)；[CCNA Exam Topics](https://learningnetwork.cisco.com/s/ccna-exam-topics)
+- Cisco：[Ethernet Switch](https://www.cisco.com/site/us/en/learn/topics/networking/what-is-an-ethernet-switch.html)、[How Does a Router Work?](https://www.cisco.com/site/us/en/learn/topics/small-business/how-does-a-router-work.html)、[Inter-VLAN Routing](https://www.cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/14976-50.html)
+- Cisco：[Frame Relay Troubleshooting Guide](https://www.cisco.com/en/US/docs/internetworking/troubleshooting/guide/tr1918.html)、[Broadcast Storms and Spanning Tree](https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/10543-chapter20.html)
+- OASIS：[MQTT Version 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html)
+- IETF：[RFC 6349 — TCP Throughput Testing](https://www.rfc-editor.org/rfc/rfc6349.html)、[RFC 9065 — Network Operations Vocabulary](https://www.rfc-editor.org/rfc/rfc9065.html)
+- Kurose & Ross：[The Network Core](https://netlab.ulusofona.pt/rc/book/1-introduction/1_04/index.htm)
 
 ## 授權與署名
 
-本專案原創教材內容（除個別標示的第三方素材外）採 **CC BY-SA 4.0**。署名：**P.Choco / popuchoco**。分享或改作時請保留署名與授權連結、標示是否修改，並依相同授權分享改作。完整條文見 [`LICENSE`](LICENSE)；授權摘要與官方頁面：[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。
+本專案原創教材內容（除個別標示的第三方素材外）採 **Creative Commons Attribution-ShareAlike 4.0 International（CC BY-SA 4.0）**。署名：**P.Choco / popuchoco**。分享或改作時請保留署名與授權連結、標示是否修改，並依相同授權分享改作。完整條文見 [`LICENSE`](LICENSE)；[CC BY-SA 4.0 官方頁面](https://creativecommons.org/licenses/by-sa/4.0/)。
