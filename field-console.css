@@ -1320,9 +1320,6 @@ a {
   fill: url(#relay-cloud-gradient);
   stroke: #527084;
 }
-:root[data-theme="dark"] .relay-cloud-label {
-  fill: #234356;
-}
 :root[data-theme="dark"] .relay-frame-field {
   border-color: var(--line);
   background: var(--surface-muted);
@@ -1777,9 +1774,8 @@ body {
   --relay-cloud-bottom: #203e52;
 }
 :root[data-theme="dark"] .relay-cloud-label {
-  fill: #d4e1e8;
+  fill: var(--text-diagram);
 }
-
 :root[data-theme="dark"] .section {
   padding-block: 40px;
 }
