@@ -1,6 +1,17 @@
 import { reviewQuestions } from "../../data/review.js";
+import { hasRequiredElements } from "../required-elements.js";
 
 export function initReview() {
+  if (!hasRequiredElements(document, "情境測驗", [
+    "quiz-options",
+    "quiz-feedback",
+    "quiz-next",
+    "quiz-count",
+    "quiz-score",
+    "quiz-step",
+    "quiz-question",
+  ])) return;
+
   let quizIndex = 0,
     quizScore = 0,
     quizAnswered = false,

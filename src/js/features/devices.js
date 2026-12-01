@@ -1,7 +1,23 @@
 import { devices } from "../../data/devices.js";
 import { appendIcon, createTimeline, setSvgMarkup } from "../core.js";
+import { hasRequiredElements } from "../required-elements.js";
 
 export function initDevices() {
+  if (!hasRequiredElements(document, "設備操作台", [
+    "device-tabs",
+    "device-kicker",
+    "device-title",
+    "device-subtitle",
+    "device-layer",
+    "device-description",
+    "device-aside-title",
+    "device-aside",
+    "device-tags",
+    "device-diagram",
+    "device-flow-status",
+    "device-play",
+  ])) return;
+
   const icon = (paths) =>
     `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${paths}</svg>`;
   const icons = {

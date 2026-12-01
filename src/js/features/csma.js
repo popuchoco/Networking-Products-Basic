@@ -1,6 +1,14 @@
 import { createTimeline, setSvgMarkup } from "../core.js";
+import { hasRequiredElements } from "../required-elements.js";
 
 export function initCsma() {
+  if (!hasRequiredElements(document, "CSMA/CD", [
+    "csma-diagram",
+    "csma-collide",
+    "csma-status",
+    "csma-stagger",
+  ])) return;
+
   const csmaSvg = document.getElementById("csma-diagram");
   function drawCsma(mode = "idle") {
     const coll = mode === "collision",

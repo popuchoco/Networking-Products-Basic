@@ -66,3 +66,17 @@ test("all relative JavaScript imports resolve to project files", () => {
     }
   }
 });
+
+test("feature DOM contracts match elements present in the page", () => {
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
+  const featureModules = collectModules(resolve(root, "src/js/features"));
+  for (const modulePath of featureModules) {
+    const source = readFileSync(modulePath, "utf8");
+    if (!/export function init\w+\(\)/.test(source)) continue;
+    const contract = source.match(/hasRequiredElements\(document,\s*"[^"]+",\s*\[([\s\S]*?)\]\)/);
+    assert.ok(contract, `${modulePath} must guard its required DOM elements`);
+    for (const [, id] of contract[1].matchAll(/"([^"]+)"/g)) {
+      assert.ok(ids.has(id), `${modulePath} requires missing page element #${id}`);
+    }
+  }
+});

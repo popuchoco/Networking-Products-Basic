@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const sourceRoots = ["src", "scripts", "tests"];
+const sourceRoots = ["src", "scripts", "tests", "e2e"];
 const scripts = [];
 
 function collectJavaScript(directory) {
@@ -16,6 +16,7 @@ function collectJavaScript(directory) {
 }
 
 for (const directory of sourceRoots) collectJavaScript(join(root, directory));
+scripts.push(join(root, "playwright.config.js"));
 
 for (const script of scripts) {
   const result = spawnSync(process.execPath, ["--check", script], {

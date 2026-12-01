@@ -1,6 +1,16 @@
 import { setHtmlMarkup, setSvgMarkup } from "../core.js";
+import { hasRequiredElements } from "../required-elements.js";
 
 export function initSecurity() {
+  if (!hasRequiredElements(document, "Layer 2 風險", [
+    "security-diagram",
+    "security-title",
+    "security-summary",
+    "security-copy",
+    "security-toggle-label",
+    "security-toggle",
+  ])) return;
+
   let securityTopic = "hopping",
     securityProtected = false;
   function drawSecurity() {

@@ -1,8 +1,24 @@
 import { topologies } from "../../data/topologies.js";
 import { routes } from "../../data/routes.js";
 import { createTimeline, setSvgMarkup } from "../core.js";
+import { hasRequiredElements } from "../required-elements.js";
 
 export function initTopologies() {
+  if (!hasRequiredElements(document, "網路拓樸與 Routing", [
+    "topology-tabs",
+    "topology-diagram",
+    "topology-title",
+    "topology-summary",
+    "topology-context",
+    "topology-advantage",
+    "topology-tradeoff",
+    "topology-failure",
+    "topology-play",
+    "route-destination",
+    "route-rows",
+    "route-diagram",
+  ])) return;
+
   const topoTabs = document.getElementById("topology-tabs");
   let activeTopology = "star";
   const topologyTimeline = createTimeline();

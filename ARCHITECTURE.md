@@ -5,7 +5,7 @@
 - **可直接部署：** 原生瀏覽器 ES Modules，不需要打包器、執行時套件或建置產物；GitHub Pages 等靜態主機可直接提供根目錄。
 - **按領域切分：** 每章節的資料、狀態、繪圖和互動集中在自己的 feature module，彼此透過 DOM contract 與共用 primitives 協作。
 - **明確資料來源：** 教材資料依領域拆開並深度凍結，UI 不在執行期間改寫來源資料。
-- **免依賴維護：** 本機 server、語法檢查和測試使用 Node.js 內建功能，無外部 npm dependency。
+- **輕量執行：** 網站無第三方 runtime dependency；Playwright 僅作開發期互動測試工具。
 
 ## 執行組成
 
@@ -28,6 +28,7 @@ index.html
 ├── src/css/diagram-theme.css
 └── src/js/main.js
     ├── src/js/core.js
+    ├── src/js/required-elements.js
     ├── src/js/features/*.js
     └── src/data/*.js
 ```
@@ -39,10 +40,11 @@ CSS `<link>` 順序是既有 cascade 的一部分，新增模組時不可任意�
 | 模組 | 範圍 |
 |---|---|
 | `core.js` | DOM/SVG 更新、主題、導覽、可取消動畫時間軸 |
+| `required-elements.js` | feature 啟動的 DOM contract guard；缺少元素時輸出 feature 名稱與 selector |
 | `features/devices.js`、`topologies.js` | Layer 1–3 設備與實體／邏輯拓樸、路由決策視覺化 |
 | `features/switching.js`、`csma.js` | 電路／訊息／封包交換與 Ethernet 媒介存取 |
 | `features/vlan.js`、`security.js` | VLAN／Trunk、VLAN Hopping、Broadcast Storm、STP 概念 |
-| `features/frame-relay.js` | PVC、DLCI、Frame 欄位與壅塞標記互動 |
+| `features/frame-relay.js`、`frame-relay-diagram.js` | PVC、DLCI、Frame 欄位與互動狀態；SVG 產生邏輯獨立 |
 | `features/mqtt.js` | MQTT 事件、封裝層次及教學 packet flow |
 | `features/performance.js`、`evidence.js` | 效能實驗與設備觀測案例 |
 | `features/review.js` | 跨章節情境測驗 |
@@ -52,6 +54,14 @@ CSS `<link>` 順序是既有 cascade 的一部分，新增模組時不可任意�
 每個資料模組只負責一個相對穩定的教材領域：`devices`、`topologies`、`routes`、`switching`、`frame-relay`、`mqtt-events`、`mqtt-packets`、`evidence` 和 `review`。資料只存描述、欄位、情境和案例，不存 DOM 節點、動畫進度或選擇狀態；所有記錄以 `deepFreeze()` 遞迴凍結。
 
 `src/data/index.js` 提供集中匯出以供測試和跨領域工具使用；生產 feature 應直接匯入單一網域模組，避免載入不相關資料。共用或跨章節記錄請以穩定 `id` 連結，不複製同一筆事實到多處。合成 packet trace 與設備 counters 的示例性質須保持明確。
+
+## 自動化測試
+
+- `npm test`：使用 Node 內建 runner 驗證資料約束、DOM guard 與靜態資產連結。
+- `npm run test:e2e`：使用 Playwright Chromium 驗證設備切換、Frame Relay 欄位與 PVC、動畫取消及 MQTT packet walk。首次執行前安裝瀏覽器：`npx playwright install chromium`。
+- `npm run check`：對應用、測試與設定檔執行 JavaScript 語法檢查。
+
+Playwright 為開發期測試依賴；正式靜態網站仍只載入原生 HTML、CSS 與 ES Modules。
 
 ## 新增章節流程
 

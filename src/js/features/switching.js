@@ -1,7 +1,17 @@
 import { switchModes } from "../../data/switching.js";
 import { createTimeline, setSvgMarkup } from "../core.js";
+import { hasRequiredElements } from "../required-elements.js";
 
 export function initSwitching() {
+  if (!hasRequiredElements(document, "交換方式", [
+    "switching-diagram",
+    "switching-title",
+    "switching-summary",
+    "switching-status",
+    "switching-next",
+    "switching-play",
+  ])) return;
+
   let netSwitchMode = "packet",
     netSwitchStep = 0;
   const switchingTimeline = createTimeline();

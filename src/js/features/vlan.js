@@ -1,6 +1,14 @@
 import { setSvgMarkup } from "../core.js";
+import { hasRequiredElements } from "../required-elements.js";
 
 export function initVlan() {
+  if (!hasRequiredElements(document, "VLAN / Trunk", [
+    "vlan-diagram",
+    "vlan-copy",
+    "trunk-frame",
+    "trunk-frame-note",
+  ])) return;
+
   let netVlanMode = "access";
   function drawVlanLab(mode = netVlanMode) {
     netVlanMode = mode;

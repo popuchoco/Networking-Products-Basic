@@ -4,25 +4,29 @@
 
 ## 本機工作流程
 
-需求環境：Node.js 20 以上。
+需求環境：Node.js 22 以上。
 
 ```sh
 npm run dev
 npm run check
 npm test
+npx playwright install chromium
+npm run test:e2e
 ```
 
-提交前確認 `git diff --check` 通過，並在瀏覽器實際走過受影響章節。互動或樣式有改動時，檢查桌機、375 px 行動版、淺色／深色模式、鍵盤操作與 reduced-motion 狀態。
+提交前確認 `git diff --check` 通過。互動邏輯要補 Playwright 測試；`npm run test:e2e` 會啟動本機伺服器並驗證章節操作、Frame Relay 欄位與 PVC 切換、動畫取消及 MQTT 步進。互動或樣式有改動時，仍檢查桌機、375 px 行動版、淺色／深色模式、鍵盤操作與 reduced-motion 狀態。
 
 ## 模組責任
 
 - `index.html`：章節語意結構、頁面 metadata 與導覽順序；不放互動邏輯。
 - `src/js/main.js`：應用程式組裝與啟動順序。
 - `src/js/core.js`：跨章節共用原語；新章節專用邏輯不要回填到這裡。
+- `src/js/required-elements.js`：feature 啟動前檢查必要 DOM contract，缺少時顯示明確診斷。
 - `src/js/features/<chapter>.js`：該章節的狀態、事件與呈現；只匯入所需資料及共用函式。
 - `src/data/<domain>.js`：純教材資料，不讀取 DOM、不存放互動狀態。
 - `src/css/`：樣式依基礎系統、工作台、封包流程、Frame Relay、主題覆寫分層；更新連結時保留既有 cascade 次序。
-- `tests/`：資料形狀、跨章節連結、資產引用與新規則的自動檢查。
+- `tests/`：資料形狀、DOM guard、跨章節連結及資產引用的自動檢查。
+- `e2e/`：Chromium 瀏覽器互動與動畫行為測試。
 
 ## 教材與資料約定
 

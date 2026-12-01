@@ -29,7 +29,7 @@
 
 ## 本機預覽
 
-網站執行時不需要框架、建置步驟或第三方套件。開發檢查工具使用 Node.js 20 以上版本；於專案根目錄執行：
+網站執行時不需要框架、建置步驟或第三方套件。開發檢查與瀏覽器測試工具使用 Node.js 22 以上版本；於專案根目錄執行：
 
 ```sh
 npm run dev
@@ -40,7 +40,11 @@ npm run dev
 ```sh
 npm run check
 npm test
+npx playwright install chromium
+npm run test:e2e
 ```
+
+Playwright 是開發期互動測試工具；正式網站仍不載入任何第三方 runtime dependency。首次執行瀏覽器測試時，需先安裝 Chromium。
 
 不想使用 npm 時，也可直接以任何支援原生 ES Modules 的靜態伺服器提供專案目錄。
 
@@ -49,11 +53,13 @@ npm test
 - `index.html`：靜態頁面結構、SEO metadata、章節導覽及語意化互動元件。
 - `src/js/main.js`：網站啟動入口；按學習路徑順序掛載功能模組。
 - `src/js/core.js`：跨章節共用的 DOM、SVG、主題、導覽與動畫原語。
+- `src/js/required-elements.js`：功能啟動時檢查必要 DOM 元素，並指出缺少的 selector。
 - `src/js/features/`：設備、拓樸、交換、CSMA/CD、VLAN、Layer 2 風險、Frame Relay、MQTT、效能及測驗等獨立功能。
 - `src/data/`：按網路領域拆分的唯讀教材資料；每個互動模組只載入自己所需的資料。
 - `src/css/`：基礎視覺系統與設備工作台、封包流程、Frame Relay、主題覆寫等樣式模組；依 HTML 載入順序維持 cascade。
 - `scripts/`：免第三方依賴的本機預覽伺服器與全模組語法檢查。
-- `tests/`：教材資料完整性、跨域參照與頁面資產路徑檢查。
+- `tests/`：教材資料完整性、DOM contract、跨模組參照與頁面資產路徑檢查。
+- `e2e/`：Chromium 實際互動測試，涵蓋設備切換、Frame Relay 狀態與動畫取消、MQTT 步進。
 - `ARCHITECTURE.md`：模組邊界、資料約定與擴充方式。
 - `CONTRIBUTING.md`：教材校訂、實作與本機檢查流程。
 - `LICENSE`：CC BY-SA 4.0 授權條文。

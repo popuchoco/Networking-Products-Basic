@@ -1,6 +1,12 @@
 import { evidenceExamples } from "../../data/evidence.js";
+import { hasRequiredElements } from "../required-elements.js";
 
 export function initEvidence() {
+  if (!hasRequiredElements(document, "設備觀測案例", [
+    "evidence-console",
+    "evidence-interpretation",
+  ])) return;
+
   function drawEvidence(key) {
     const item = evidenceExamples[key];
     document.getElementById("evidence-console").textContent = item.console;

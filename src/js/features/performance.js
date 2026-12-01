@@ -1,6 +1,30 @@
 
+import { hasRequiredElements } from "../required-elements.js";
 
 export function initPerformance() {
+  if (!hasRequiredElements(document, "網路效能實驗室", [
+    "perf-packets",
+    "perf-capacity",
+    "perf-load",
+    "perf-rtt",
+    "perf-loss",
+    "perf-capacity-out",
+    "perf-load-out",
+    "perf-rtt-out",
+    "perf-loss-out",
+    "metric-capacity",
+    "metric-ceiling",
+    "metric-rtt",
+    "metric-bdp",
+    "capacity-bar",
+    "capacity-value",
+    "goodput-bar",
+    "goodput-value",
+    "perf-note",
+    "perf-explanation",
+    "perf-send",
+  ])) return;
+
   let perfTransport = "udp";
   const sample = document.getElementById("perf-packets");
   sample.replaceChildren(

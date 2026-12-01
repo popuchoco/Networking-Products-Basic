@@ -1,8 +1,21 @@
 import { mqttEvents } from "../../data/mqtt-events.js";
 import { mqttPacketRows } from "../../data/mqtt-packets.js";
 import { createTimeline, setSvgMarkup } from "../core.js";
+import { hasRequiredElements } from "../required-elements.js";
 
 export function initMqtt() {
+  if (!hasRequiredElements(document, "MQTT 封包旅程", [
+    "mqtt-diagram",
+    "mqtt-step-label",
+    "mqtt-status",
+    "mqtt-prev",
+    "mqtt-next",
+    "qos-trace",
+    "mqtt-packet-rows",
+    "stack-detail",
+    "mqtt-auto",
+  ])) return;
+
   let mqttStep = 0,
     mqttQos = 1,
     mqttPlaying = false,
